@@ -52,72 +52,12 @@
       );
     }
 
-    function parseCSV(text) {
-      const rows = text.trim().split("\n").map(line => {
-        const matches = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
-        return matches ? matches.map(s => s.replace(/^"|"$/g, "")) : [];
-      });
-      return rows;
-    }
-    
-    async function loadCSV() {
-      const res = await fetch(csvUrl);
-      const text = await res.text();
-      const rows = parseCSV(text);
-    
-      const header = rows[0];
-      const data = rows.slice(1).map(r => {
-        return {
-          no: r[0],
-          name: r[1],
-          status: r[2],
-          lat: parseFloat(r[3]),
-          lng: parseFloat(r[4])
-        };
-      });
-      return data;
-    }
-    
-    // 마커 표시
-    async function drawMarkers() {
-      const data = await loadCSV();
-      let currentInfoWindow = null; // 현재 열린 infowindow 추적
-      data.forEach((row, i) => {
-        const no = row[0] || `수목${i+1}`;
-        const name = row[1] || '';
-        const status = row[2] || '';
-        const lat = parseFloat(row[3]); // CSV 첫 번째 컬럼 = 위도
-        const lng = parseFloat(row[4]); // CSV 두 번째 컬럼 = 경도
-
-        const marker = new kakao.maps.Marker({
-          position: new kakao.maps.LatLng(row.lat, row.lng),
-          image: createNumberMarker(row.no),
+    const marker = new kakao.maps.Marker({
+          position: new kakao.maps.LatLng(centerLat, centerLng),
+          image: createNumberMarker("↓"),
           map: map
         });
-
-        const infowindow = new kakao.maps.InfoWindow({
-          content: `<div style="padding:5px;">${row.name}-${row.status}</div>`
-        });
-
-        kakao.maps.event.addListener(marker, "click", () => {
-            if (currentInfoWindow === infowindow) {
-              // 이미 열려있던 창 → 닫기
-              infowindow.close();
-              currentInfoWindow = null;
-            } else {
-              // 다른 창이 열려있으면 닫기
-              if (currentInfoWindow) {
-                currentInfoWindow.close();
-              }
-              // 새 창 열기
-              infowindow.open(map, marker);
-              currentInfoWindow = infowindow;
-            }
-        });
-      });
-    }
-
-    drawMarkers();
+    
   </script>
 </body>
 </html>
