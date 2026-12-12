@@ -237,12 +237,12 @@
       gap: 8px;
     }
 
-    /* 입력 폼 바텀시트 (4개 그룹 전체 펼침 + 세로 스크롤) */
+    /* 입력 폼 바텀시트 (4개 화면 스텝 전환) */
     .form-sheet-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.38);
       z-index: 50;
       align-items: flex-end;
       justify-content: center;
@@ -255,7 +255,8 @@
     .form-sheet {
       width: 100%;
       max-width: 820px;
-      height: 88vh;
+      max-height: 90vh;
+      max-height: 90dvh;
       background: var(--bg);
       border-radius: 18px 18px 0 0;
       display: flex;
@@ -275,23 +276,55 @@
       flex-shrink: 0;
     }
 
+    .step-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px 4px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .step-tab {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: #374151;
+      border-radius: 9px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .step-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
     .sheet-body {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 12px;
+      flex: 1 1 auto;
+      padding: 8px 12px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding-bottom: 28px;
+    }
+
+    .step-panel {
+      display: none;
+    }
+
+    .step-panel.active {
+      display: block;
     }
 
     .sheet-footer {
       background: #fff;
       border-top: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 10px 12px;
       display: grid;
-      grid-template-columns: 1fr 1.5fr;
+      grid-template-columns: 1fr 1fr 1.3fr;
       gap: 8px;
       flex-shrink: 0;
     }
@@ -499,7 +532,7 @@
     </div>
   </div>
 
-  <!-- 입력 폼 바텀시트 (4개 그룹 전체 펼침 + 세로 스크롤) -->
+  <!-- 입력 폼 바텀시트 (4개 화면 스텝 전환) -->
   <div class="form-sheet-backdrop" id="formSheetBackdrop" onclick="if(event.target===this) closeFormSheet()">
     <div class="form-sheet">
       <div class="sheet-header">
@@ -513,11 +546,18 @@
         </div>
       </div>
 
+      <div class="step-nav" id="stepNav">
+        <button type="button" class="step-tab active" data-step="0" onclick="goToStep(0)">1. 상태·변화</button>
+        <button type="button" class="step-tab" data-step="1" onclick="goToStep(1)">2. 지상부·피해도</button>
+        <button type="button" class="step-tab" data-step="2" onclick="goToStep(2)">3. 지하부·환경</button>
+        <button type="button" class="step-tab" data-step="3" onclick="goToStep(3)">4. 처방·메모</button>
+      </div>
+
       <div class="sheet-body">
-        <!-- 1. 상태 판정 & 변화 -->
-        <section class="card" id="sec-status">
+        <!-- 화면 1: 상태 판정 & 변화 -->
+        <section class="card step-panel active" data-step="0" id="sec-status">
           <div class="card-header">
-            <span>1. 종합 상태 판정 & 변화</span>
+            <span>1/4 · 종합 상태 판정 & 변화</span>
             <span style="font-size:0.78rem; color:#6b7280;">필수</span>
           </div>
           <div class="card-body">
@@ -554,10 +594,10 @@
           </div>
         </section>
 
-        <!-- 2. 지상부 · 병해충 · 피해도 -->
-        <section class="card" id="sec-canopy">
+        <!-- 화면 2: 지상부 · 병해충 · 피해도 -->
+        <section class="card step-panel" data-step="1" id="sec-canopy">
           <div class="card-header">
-            <span>2. 지상부 · 병해충 · 피해도</span>
+            <span>2/4 · 지상부 · 병해충 · 피해도</span>
             <span style="font-size:0.78rem; color:#6b7280;">지상부 관찰</span>
           </div>
           <div class="card-body">
@@ -589,10 +629,10 @@
           </div>
         </section>
 
-        <!-- 3. 지하부 · 토양/입지 환경 -->
-        <section class="card" id="sec-soil">
+        <!-- 화면 3: 지하부 · 토양/입지 환경 -->
+        <section class="card step-panel" data-step="2" id="sec-soil">
           <div class="card-header">
-            <span>3. 지하부 · 토양/입지 환경</span>
+            <span>3/4 · 지하부 · 토양/입지 환경</span>
             <span style="font-size:0.78rem; color:#6b7280;">근원부 및 입지</span>
           </div>
           <div class="card-body">
@@ -618,10 +658,10 @@
           </div>
         </section>
 
-        <!-- 4. 처방 연계 & 특이사항 -->
-        <section class="card" id="sec-rx">
+        <!-- 화면 4: 처방 연계 & 특이사항 -->
+        <section class="card step-panel" data-step="3" id="sec-rx">
           <div class="card-header">
-            <span>4. 처방 연계 & 특이사항</span>
+            <span>4/4 · 처방 연계 & 특이사항</span>
             <span style="font-size:0.78rem; color:#6b7280;">후속 조치</span>
           </div>
           <div class="card-body">
@@ -653,8 +693,9 @@
       </div>
 
       <div class="sheet-footer">
-        <button type="button" class="btn-secondary" onclick="closeFormSheet()">취소하고 지도로</button>
-        <button type="button" class="btn-primary" onclick="saveAndReturnToMap()">💾 저장 후 지도로 돌아가기</button>
+        <button type="button" class="btn-secondary" id="prevStepBtn" onclick="prevStep()">← 이전</button>
+        <button type="button" class="btn-secondary" id="nextStepBtn" onclick="nextStep()">다음 →</button>
+        <button type="button" class="btn-primary" onclick="saveAndReturnToMap()">💾 저장</button>
       </div>
     </div>
   </div>
@@ -696,11 +737,12 @@
     let pendingCoord = null;
     let selectedGrade = '양호';
     let selectedSeverity = 0;
+    let currentStep = 0;
+    const TOTAL_STEPS = 4;
 
     document.getElementById('appTitle').textContent = `${APT_NAME} · ${SURVEY_TYPE}맵`;
     document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
 
-    // CSV 파싱 함수 (따옴표 포함 대응)
     function parseCsvText(csvText) {
       const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
       if (lines.length < 2) return [];
@@ -780,7 +822,6 @@
         centerToTrees();
       }
 
-      // 수목표시가 없는 빈 지도 클릭 -> 수목코드 부여 여부 확인 후 진행
       kakao.maps.event.addListener(map, 'click', function (mouseEvent) {
         const latlng = mouseEvent.latLng;
         openNewTreeConfirm(latlng.getLat(), latlng.getLng());
@@ -899,13 +940,34 @@
       document.getElementById('speciesInput').value = tree?.species || '';
 
       resetFormInputs();
-      const sheetBody = document.querySelector('.sheet-body');
-      if (sheetBody) sheetBody.scrollTop = 0;
+      goToStep(0);
       document.getElementById('formSheetBackdrop').classList.add('open');
     }
 
     function closeFormSheet() {
       document.getElementById('formSheetBackdrop').classList.remove('open');
+    }
+
+    function goToStep(stepIdx) {
+      currentStep = Math.max(0, Math.min(TOTAL_STEPS - 1, stepIdx));
+      document.querySelectorAll('#stepNav .step-tab').forEach((tab, idx) => {
+        tab.classList.toggle('active', idx === currentStep);
+      });
+      document.querySelectorAll('.step-panel').forEach((panel, idx) => {
+        panel.classList.toggle('active', idx === currentStep);
+      });
+      const prevBtn = document.getElementById('prevStepBtn');
+      const nextBtn = document.getElementById('nextStepBtn');
+      if (prevBtn) prevBtn.disabled = currentStep === 0;
+      if (nextBtn) nextBtn.disabled = currentStep === TOTAL_STEPS - 1;
+    }
+
+    function prevStep() {
+      goToStep(currentStep - 1);
+    }
+
+    function nextStep() {
+      goToStep(currentStep + 1);
     }
 
     function selectGrade(val) {
