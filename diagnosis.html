@@ -487,7 +487,7 @@
   <!-- 상단 헤더 -->
   <header class="top-bar">
     <div class="top-title-wrap">
-      <div class="top-title" id="appTitle">래미안퍼스티지 · 수목맵</div>
+      <div class="top-title" id="appTitle">현장 · 수목맵</div>
       <div class="top-sub" id="appSub">원번호 클릭: 진단 / 빈 곳 클릭: 코드부여</div>
     </div>
     <div class="top-actions">
@@ -514,6 +514,7 @@
 
   <!-- 우측 하단 지도 빠른 버튼 -->
   <div class="map-fab-group">
+    <button type="button" class="fab-btn" onclick="centerToSiteCenter()">🎯 현장 중심</button>
     <button type="button" class="fab-btn" onclick="centerToTrees()">📍 전체 수목 보기</button>
     <button type="button" class="fab-btn primary" onclick="promptNewTreeAtCenter()">+ 현재 중심 채번</button>
   </div>
@@ -537,7 +538,7 @@
     <div class="form-sheet">
       <div class="sheet-header">
         <div>
-          <strong id="sheetTreeId" style="font-size:1.05rem;">래미안퍼스티지-1</strong>
+          <strong id="sheetTreeId" style="font-size:1.05rem;">수목-1</strong>
           <div id="sheetPrevInfo" style="font-size:0.78rem; color:#d1fae5; margin-top:2px;">직전 기록 확인 중</div>
         </div>
         <div style="display:flex; gap:6px;">
@@ -704,16 +705,26 @@
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=4010951d8779c420a474f095fd26c0a6&autoload=false"></script>
 
   <script>
+    // 1. 노션에서 전달받는 URL 파라미터 파싱
     const params = new URLSearchParams(window.location.search);
-    const MASTER_ID = params.get('masterId') || '20261212-래미안퍼스티지-예찰';
-    const APT_NAME = params.get('apt') || '래미안퍼스티지';
-    const SURVEY_TYPE = params.get('type') || '예찰';
     const TREE_LIST_CSV_URL = params.get('treeList') || '';
+    const PLACE_ID = params.get('place_id') || params.get('apt') || 'default_site';
+    const PLACE_NAME = params.get('place_name') || params.get('apt') || '현장';
+    const MASTER_ID = params.get('masterId') || `${PLACE_ID}_default`;
+    const SURVEY_TYPE = params.get('type') || '예찰';
 
+    const parsedLat = parseFloat(params.get('centerLat'));
+    const parsedLng = parseFloat(params.get('centerLng'));
+    const SITE_CENTER = {
+      lat: !isNaN(parsedLat) ? parsedLat : 37.5034,
+      lng: !isNaN(parsedLng) ? parsedLng : 127.0054
+    };
+
+    // 2. place_id 기반 localStorage 키 분리
     const STORAGE_KEYS = {
-      TREES: `tree_list_${APT_NAME}`,
-      DETAILS: `inspect_details_${MASTER_ID}`,
-      NEW_TREES: `new_trees_${MASTER_ID}`
+      TREES: `tree_list_${PLACE_ID}`,
+      DETAILS: `inspect_details_${PLACE_ID}_${MASTER_ID}`,
+      NEW_TREES: `new_trees_${PLACE_ID}_${MASTER_ID}`
     };
 
     const SEVERITY_LABELS = [
@@ -722,12 +733,6 @@
       '2단계: 보통 (수관 10~30% 발생, 관찰/초기방제)',
       '3단계: 심함 (수관 30~60% 피해, 적극 처방 필요)',
       '4단계: 매우 심함 (수관 60% 이상 피해 또는 고사 진행)'
-    ];
-
-    const SAMPLE_TREES = [
-      { id: `${APT_NAME}-1`, seq: '1', species: '소나무', lat: 37.5031, lng: 127.0051, grade: '주의', prevSummary: '응애류 피해도 2' },
-      { id: `${APT_NAME}-2`, seq: '2', species: '느티나무', lat: 37.5034, lng: 127.0056, grade: '양호', prevSummary: '정상' },
-      { id: `${APT_NAME}-3`, seq: '3', species: '왕벚나무', lat: 37.5037, lng: 127.0052, grade: '위험', prevSummary: '천공성해충 피해도 3' }
     ];
 
     let map = null;
@@ -740,9 +745,20 @@
     let currentStep = 0;
     const TOTAL_STEPS = 4;
 
-    document.getElementById('appTitle').textContent = `${APT_NAME} · ${SURVEY_TYPE}맵`;
+    document.title = `${PLACE_NAME} · 수목 예찰·진단 맵`;
+    document.getElementById('appTitle').textContent = `${PLACE_NAME} · ${SURVEY_TYPE}맵`;
     document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
 
+    // 수목고유번호에서 "-" 뒷쪽 번호를 원번호로 추출
+    function extractCircleNumber(treeId, fallbackSeq = '') {
+      if (treeId && treeId.includes('-')) {
+        const tail = treeId.split('-').pop().trim();
+        if (tail) return tail;
+      }
+      return String(fallbackSeq || '•');
+    }
+
+    // CSV 텍스트 파싱 (헤더: 수목고유번호,수종,위도,경도)
     function parseCsvText(csvText) {
       const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
       if (lines.length < 2) return [];
@@ -766,21 +782,25 @@
         return out;
       };
 
-      const headers = splitLine(lines[0]);
+      const headers = splitLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
       return lines.slice(1).map(line => {
         const vals = splitLine(line);
         const row = {};
         headers.forEach((h, idx) => { row[h] = vals[idx] ?? ''; });
-        const id = row['수목고유번호'] || row['id'] || '';
-        const seq = id.includes('-') ? id.split('-').pop() : (row['seq'] || '');
+
+        const id = (row['수목고유번호'] || row['id'] || '').trim();
+        const seq = extractCircleNumber(id, row['seq'] || '');
+        const lat = parseFloat(row['위도'] || row['lat']);
+        const lng = parseFloat(row['경도'] || row['lng']);
+
         return {
           id,
           seq,
-          species: row['수종'] || row['species'] || '',
-          lat: parseFloat(row['위도'] || row['lat']),
-          lng: parseFloat(row['경도'] || row['lng']),
-          grade: row['상태'] || row['종합상태등급'] || '양호',
-          prevSummary: row['직전요약'] || row['prevSummary'] || ''
+          species: (row['수종'] || row['species'] || '').trim(),
+          lat,
+          lng,
+          grade: (row['상태'] || row['종합상태등급'] || '양호').trim(),
+          prevSummary: (row['직전요약'] || row['prevSummary'] || '').trim()
         };
       }).filter(t => t.id && !isNaN(t.lat) && !isNaN(t.lng));
     }
@@ -798,35 +818,40 @@
             }
           }
         } catch (e) {
-          console.warn('CSV fetch 실패, localStorage 또는 샘플 사용:', e);
+          console.warn('treeList CSV fetch 실패, localStorage 캐시로 대체:', e);
         }
       }
       const cached = localStorage.getItem(STORAGE_KEYS.TREES);
-      treeList = cached ? JSON.parse(cached) : SAMPLE_TREES;
-      localStorage.setItem(STORAGE_KEYS.TREES, JSON.stringify(treeList));
+      treeList = cached ? JSON.parse(cached) : [];
     }
 
     kakao.maps.load(async function () {
       await loadTreeListToLocalStorage();
       updateCounts();
 
-      const first = treeList[0] || { lat: 37.5034, lng: 127.0054 };
+      // 웹앱 시작 시 맵 중심은 centerLat, centerLng로 설정
       map = new kakao.maps.Map(document.getElementById('map'), {
-        center: new kakao.maps.LatLng(first.lat, first.lng),
+        center: new kakao.maps.LatLng(SITE_CENTER.lat, SITE_CENTER.lng),
         level: 2
       });
 
       renderTreeOverlays();
       if (treeList.length > 0) {
         currentTreeId = treeList[0].id;
-        centerToTrees();
       }
 
+      // 수목표시가 없는 빈 지도 클릭 -> 수목코드 부여 여부 확인 후 진행
       kakao.maps.event.addListener(map, 'click', function (mouseEvent) {
         const latlng = mouseEvent.latLng;
         openNewTreeConfirm(latlng.getLat(), latlng.getLng());
       });
     });
+
+    function centerToSiteCenter() {
+      if (!map) return;
+      map.setCenter(new kakao.maps.LatLng(SITE_CENTER.lat, SITE_CENTER.lng));
+      map.setLevel(2);
+    }
 
     function renderTreeOverlays() {
       overlays.forEach(o => o.setMap(null));
@@ -834,9 +859,10 @@
 
       treeList.forEach(tree => {
         if (isNaN(tree.lat) || isNaN(tree.lng)) return;
+        const circleNum = extractCircleNumber(tree.id, tree.seq);
         const markerEl = document.createElement('div');
         markerEl.className = `tree-circle-marker grade-${tree.grade || '양호'} ${tree.id === currentTreeId ? 'selected' : ''}`;
-        markerEl.textContent = tree.seq || tree.id.split('-').pop() || '•';
+        markerEl.textContent = circleNum;
         markerEl.title = `${tree.id} (${tree.species || '미상'})`;
 
         markerEl.addEventListener('click', function (ev) {
@@ -855,7 +881,10 @@
     }
 
     function centerToTrees() {
-      if (!map || !treeList.length) return;
+      if (!map || !treeList.length) {
+        centerToSiteCenter();
+        return;
+      }
       const bounds = new kakao.maps.LatLngBounds();
       treeList.forEach(t => {
         if (!isNaN(t.lat) && !isNaN(t.lng)) {
@@ -868,7 +897,7 @@
     function openNewTreeConfirm(lat, lng) {
       pendingCoord = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
       document.getElementById('newTreeConfirmDesc').textContent =
-        `위치(${pendingCoord.lat}, ${pendingCoord.lng})에 등록된 수목이 없습니다. 새 수목고유번호(${APT_NAME}-일련번호)를 부여하고 진단을 진행할까요?`;
+        `위치(${pendingCoord.lat}, ${pendingCoord.lng})에 등록된 수목이 없습니다. 새 수목고유번호(${PLACE_NAME}-일련번호)를 부여하고 진단을 진행할까요?`;
       document.getElementById('newTreeConfirmModal').classList.add('open');
     }
 
@@ -885,7 +914,7 @@
 
     function confirmAssignNewTree() {
       if (!pendingCoord) return;
-      const prefix = `${APT_NAME}-`;
+      const prefix = `${PLACE_NAME}-`;
       let maxNum = 0;
       treeList.forEach(t => {
         if (t.id.startsWith(prefix)) {
@@ -923,7 +952,7 @@
     function openCurrentTreeForm() {
       if (!currentTreeId && treeList.length) currentTreeId = treeList[0].id;
       if (!currentTreeId) {
-        showToast('먼저 지도에서 수목을 선택하거나 코드를 부여하세요.');
+        showToast('먼저 지도에서 수목을 선택하거나 빈 곳을 눌러 코드를 부여하세요.');
         return;
       }
       openFormForTree(currentTreeId);
@@ -1033,6 +1062,8 @@
 
       const record = {
         기록ID: `${currentTreeId}_${dateStr.replaceAll('-', '')}`,
+        현장ID: PLACE_ID,
+        현장명: PLACE_NAME,
         관리수목: currentTreeId,
         Master: MASTER_ID,
         진단일: dateStr,
@@ -1082,7 +1113,8 @@
       if (!newTrees.length) return showToast('신규 채번 수목이 없습니다.');
       const rows = newTrees.map(t => ({
         수목고유번호: t.id,
-        작업장: APT_NAME,
+        현장ID: PLACE_ID,
+        작업장: PLACE_NAME,
         수종: t.species || '',
         위도: t.lat || '',
         경도: t.lng || '',
