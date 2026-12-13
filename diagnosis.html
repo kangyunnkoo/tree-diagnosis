@@ -170,7 +170,7 @@
       border-color: var(--primary);
     }
 
-    /* 카카오맵 원번호 커스텀 오버레이 (터치/클릭 영역 확보) */
+    /* 카카오맵 원번호 커스텀 오버레이 */
     .tree-circle-marker {
       width: 34px;
       height: 34px;
@@ -396,6 +396,18 @@
       flex-shrink: 0;
     }
 
+    .edit-badge {
+      display: inline-block;
+      background: #fef08a;
+      color: #713f12;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .step-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -474,7 +486,9 @@
     }
 
     .sub-screen-panel.active {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .sheet-footer {
@@ -525,7 +539,7 @@
       padding: 8px 10px;
       border: 1.5px solid var(--border);
       border-radius: 9px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-family: inherit;
       background: #fff;
     }
@@ -580,39 +594,76 @@
       color: var(--primary);
     }
 
-    .item-sev-list {
+    .etc-input-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+
+    .etc-input-box.active {
+      display: block;
+    }
+
+    /* 하부단계 내부 선택 항목 + 피해도(1~3) + 비고 + 순서이동 */
+    .sub-selected-box {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-top: 4px;
     }
 
-    .item-sev-row {
+    .sub-selected-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .item-detail-card {
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      padding: 8px;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-detail-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      background: #f9fafb;
-      font-size: 0.8rem;
-      font-weight: 700;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-detail-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .item-detail-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .sev-mini-group {
       display: flex;
-      gap: 4px;
-      flex-shrink: 0;
+      gap: 3px;
     }
 
     .sev-mini-btn {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #fff;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -621,6 +672,29 @@
       background: #1f2937;
       border-color: #1f2937;
       color: #fff;
+    }
+
+    .order-btn-group {
+      display: flex;
+      gap: 2px;
+    }
+
+    .order-btn {
+      width: 22px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .item-note-input {
+      padding: 6px 8px !important;
+      font-size: 0.8rem !important;
+      border-radius: 7px !important;
     }
 
     .btn-primary {
@@ -713,7 +787,7 @@
     </div>
   </div>
 
-  <!-- localStorage 목록 보기 (진단목록 / 신규관리번호 / 관리수목목록) -->
+  <!-- localStorage 목록 보기 -->
   <div class="modal-backdrop" id="listModal" onclick="if(event.target===this) closeListModal()">
     <div class="list-modal-box">
       <div class="list-modal-header">
@@ -748,6 +822,7 @@
       <div class="sheet-header">
         <div>
           <strong id="sheetTreeId" style="font-size:1.05rem;">관리번호</strong>
+          <span class="edit-badge" id="editModeBadge" style="display:none;">기존 기록 수정 중</span>
           <div id="sheetTreeSpeciesInfo" style="font-size:0.78rem; color:#d1fae5; margin-top:2px;">수종 정보</div>
         </div>
         <div style="display:flex; gap:6px;">
@@ -809,7 +884,7 @@
           </div>
         </section>
 
-        <!-- 2단계: 지상부 (내부 4개 화면 구분 + 개별 항목별 피해도 1~4) -->
+        <!-- 2단계: 지상부 (내부 4개 화면 구분) -->
         <section class="card step-panel" data-step="1" id="sec-canopy">
           <div class="card-header">
             <span>2/4 · 지상부 (4개 세부 화면)</span>
@@ -823,62 +898,56 @@
               <button type="button" class="sub-tab-btn" onclick="goToCanopySub(3)">(4) 줄기/가지<br/>피해흔/해충</button>
             </div>
 
+            <!-- (1) 잎(병징) -->
             <div class="sub-screen-panel active" data-canopy-sub="0">
-              <label class="field-label">(1) 잎(병징) — 중복 선택</label>
-              <div class="chip-group" id="leafSymptomGroup" data-cat="잎(병징)">
-                <button type="button" class="chip" data-val="점무늬(반점)" onclick="toggleSymptomChip(this)">점무늬(반점)</button>
-                <button type="button" class="chip" data-val="잎마름(고사)" onclick="toggleSymptomChip(this)">잎마름(고사)</button>
-                <button type="button" class="chip" data-val="황화(퇴색)" onclick="toggleSymptomChip(this)">황화(퇴색)</button>
-                <button type="button" class="chip" data-val="시들음(위조)" onclick="toggleSymptomChip(this)">시들음(위조)</button>
-                <button type="button" class="chip" data-val="오갈·비대(기형)" onclick="toggleSymptomChip(this)">오갈·비대(기형)</button>
-                <button type="button" class="chip" data-val="기타" onclick="toggleSymptomChip(this)">기타</button>
+              <div>
+                <label class="field-label">(1) 잎(병징) — 중복 선택</label>
+                <div class="chip-group" id="leafSymptomGroup" data-cat="잎(병징)"></div>
+                <div class="etc-input-box" id="etcBox_leafSymptomGroup">
+                  <label class="field-label" style="font-size:0.78rem;">기타 항목 직접 입력 (쉼표로 여러 개 가능)</label>
+                  <input type="text" id="etcInput_leafSymptomGroup" placeholder="예: 그을음병, 녹병" oninput="syncEtcItems('leafSymptomGroup')" />
+                </div>
               </div>
+              <div class="sub-selected-box" id="subSelected_leafSymptomGroup"></div>
             </div>
 
+            <!-- (2) 잎(피해흔/해충) -->
             <div class="sub-screen-panel" data-canopy-sub="1">
-              <label class="field-label">(2) 잎(피해흔/해충) — 중복 선택</label>
-              <div class="chip-group" id="leafPestGroup" data-cat="잎(피해흔/해충)">
-                <button type="button" class="chip" data-val="진딧물류" onclick="toggleSymptomChip(this)">진딧물류</button>
-                <button type="button" class="chip" data-val="응애류" onclick="toggleSymptomChip(this)">응애류</button>
-                <button type="button" class="chip" data-val="방패벌레류" onclick="toggleSymptomChip(this)">방패벌레류</button>
-                <button type="button" class="chip" data-val="식엽(나방류)" onclick="toggleSymptomChip(this)">식엽(나방류)</button>
-                <button type="button" class="chip" data-val="잎말이(잎말이나방류)" onclick="toggleSymptomChip(this)">잎말이(잎말이나방류)</button>
-                <button type="button" class="chip" data-val="묶임(명나방류)" onclick="toggleSymptomChip(this)">묶임(명나방류)</button>
-                <button type="button" class="chip" data-val="터널" onclick="toggleSymptomChip(this)">터널</button>
-                <button type="button" class="chip" data-val="충영" onclick="toggleSymptomChip(this)">충영</button>
-                <button type="button" class="chip" data-val="기타" onclick="toggleSymptomChip(this)">기타</button>
+              <div>
+                <label class="field-label">(2) 잎(피해흔/해충) — 중복 선택</label>
+                <div class="chip-group" id="leafPestGroup" data-cat="잎(피해흔/해충)"></div>
+                <div class="etc-input-box" id="etcBox_leafPestGroup">
+                  <label class="field-label" style="font-size:0.78rem;">기타 항목 직접 입력 (쉼표로 여러 개 가능)</label>
+                  <input type="text" id="etcInput_leafPestGroup" placeholder="예: 미국흰불나방, 잎벌류" oninput="syncEtcItems('leafPestGroup')" />
+                </div>
               </div>
+              <div class="sub-selected-box" id="subSelected_leafPestGroup"></div>
             </div>
 
+            <!-- (3) 줄기/가지(병징) -->
             <div class="sub-screen-panel" data-canopy-sub="2">
-              <label class="field-label">(3) 줄기/가지(병징) — 중복 선택</label>
-              <div class="chip-group" id="stemSymptomGroup" data-cat="줄기/가지(병징)">
-                <button type="button" class="chip" data-val="수피갈라짐/함몰" onclick="toggleSymptomChip(this)">수피갈라짐/함몰</button>
-                <button type="button" class="chip" data-val="가지끝고사" onclick="toggleSymptomChip(this)">가지끝고사</button>
-                <button type="button" class="chip" data-val="혹및비대" onclick="toggleSymptomChip(this)">혹및비대</button>
-                <button type="button" class="chip" data-val="수지유출" onclick="toggleSymptomChip(this)">수지유출</button>
-                <button type="button" class="chip" data-val="수간부후" onclick="toggleSymptomChip(this)">수간부후</button>
-                <button type="button" class="chip" data-val="기타" onclick="toggleSymptomChip(this)">기타</button>
+              <div>
+                <label class="field-label">(3) 줄기/가지(병징) — 중복 선택</label>
+                <div class="chip-group" id="stemSymptomGroup" data-cat="줄기/가지(병징)"></div>
+                <div class="etc-input-box" id="etcBox_stemSymptomGroup">
+                  <label class="field-label" style="font-size:0.78rem;">기타 항목 직접 입력 (쉼표로 여러 개 가능)</label>
+                  <input type="text" id="etcInput_stemSymptomGroup" placeholder="예: 동해균열, 궤양증상" oninput="syncEtcItems('stemSymptomGroup')" />
+                </div>
               </div>
+              <div class="sub-selected-box" id="subSelected_stemSymptomGroup"></div>
             </div>
 
+            <!-- (4) 줄기/가지(피해흔/해충) -->
             <div class="sub-screen-panel" data-canopy-sub="3">
-              <label class="field-label">(4) 줄기/가지(피해흔/해충) — 중복 선택</label>
-              <div class="chip-group" id="stemPestGroup" data-cat="줄기/가지(피해흔/해충)">
-                <button type="button" class="chip" data-val="깍지벌레류" onclick="toggleSymptomChip(this)">깍지벌레류</button>
-                <button type="button" class="chip" data-val="유리나방류" onclick="toggleSymptomChip(this)">유리나방류</button>
-                <button type="button" class="chip" data-val="나무좀류" onclick="toggleSymptomChip(this)">나무좀류</button>
-                <button type="button" class="chip" data-val="진딧물류" onclick="toggleSymptomChip(this)">진딧물류</button>
-                <button type="button" class="chip" data-val="노린재류" onclick="toggleSymptomChip(this)">노린재류</button>
-                <button type="button" class="chip" data-val="기타" onclick="toggleSymptomChip(this)">기타</button>
+              <div>
+                <label class="field-label">(4) 줄기/가지(피해흔/해충) — 중복 선택</label>
+                <div class="chip-group" id="stemPestGroup" data-cat="줄기/가지(피해흔/해충)"></div>
+                <div class="etc-input-box" id="etcBox_stemPestGroup">
+                  <label class="field-label" style="font-size:0.78rem;">기타 항목 직접 입력 (쉼표로 여러 개 가능)</label>
+                  <input type="text" id="etcInput_stemPestGroup" placeholder="예: 하늘소류, 바구미류" oninput="syncEtcItems('stemPestGroup')" />
+                </div>
               </div>
-            </div>
-
-            <div>
-              <label class="field-label">선택 항목별 피해도 (각 항목 1~4 개별 선택)</label>
-              <div class="item-sev-list" id="itemSeverityList">
-                <div style="font-size:0.78rem; color:#6b7280;">항목을 선택하면 항목별로 1~4 피해도를 개별로 선택할 수 있습니다.</div>
-              </div>
+              <div class="sub-selected-box" id="subSelected_stemPestGroup"></div>
             </div>
           </div>
         </section>
@@ -895,30 +964,30 @@
               <button type="button" class="sub-tab-btn" onclick="goToSoilSub(1)">(2) 토양/입지 환경</button>
             </div>
 
+            <!-- (1) 근원부/지하부 이상 -->
             <div class="sub-screen-panel active" data-soil-sub="0">
-              <label class="field-label">(1) 근원부/지하부 이상 — 중복 선택</label>
-              <div class="chip-group" id="rootGroup">
-                <button type="button" class="chip" data-val="지제부부후" onclick="toggleMultiChip(this)">지제부부후</button>
-                <button type="button" class="chip" data-val="버섯자실체" onclick="toggleMultiChip(this)">버섯자실체</button>
-                <button type="button" class="chip" data-val="뿌리노출.단근" onclick="toggleMultiChip(this)">뿌리노출.단근</button>
-                <button type="button" class="chip" data-val="복토" onclick="toggleMultiChip(this)">복토</button>
-                <button type="button" class="chip" data-val="심식" onclick="toggleMultiChip(this)">심식</button>
-                <button type="button" class="chip" data-val="이상재" onclick="toggleMultiChip(this)">이상재</button>
-                <button type="button" class="chip" data-val="기타" onclick="toggleMultiChip(this)">기타</button>
+              <div>
+                <label class="field-label">(1) 근원부/지하부 이상 — 중복 선택</label>
+                <div class="chip-group" id="rootGroup" data-cat="근원부/지하부 이상"></div>
+                <div class="etc-input-box" id="etcBox_rootGroup">
+                  <label class="field-label" style="font-size:0.78rem;">기타 항목 직접 입력 (쉼표로 여러 개 가능)</label>
+                  <input type="text" id="etcInput_rootGroup" placeholder="예: 지주마찰, 뿌리썩음" oninput="syncEtcItems('rootGroup')" />
+                </div>
               </div>
+              <div class="sub-selected-box" id="subSelected_rootGroup"></div>
             </div>
 
+            <!-- (2) 토양/입지 환경 -->
             <div class="sub-screen-panel" data-soil-sub="1">
-              <label class="field-label">(2) 토양/입지 환경 — 중복 선택</label>
-              <div class="chip-group" id="envGroup">
-                <button type="button" class="chip" data-val="토양답압" onclick="toggleMultiChip(this)">토양답압</button>
-                <button type="button" class="chip" data-val="배수불량" onclick="toggleMultiChip(this)">배수불량</button>
-                <button type="button" class="chip" data-val="토양건조" onclick="toggleMultiChip(this)">토양건조</button>
-                <button type="button" class="chip" data-val="식재공간협소" onclick="toggleMultiChip(this)">식재공간협소</button>
-                <button type="button" class="chip" data-val="염분.제설제 영향" onclick="toggleMultiChip(this)">염분.제설제 영향</button>
-                <button type="button" class="chip" data-val="일조부족" onclick="toggleMultiChip(this)">일조부족</button>
-                <button type="button" class="chip" data-val="기타" onclick="toggleMultiChip(this)">기타</button>
+              <div>
+                <label class="field-label">(2) 토양/입지 환경 — 중복 선택</label>
+                <div class="chip-group" id="envGroup" data-cat="토양/입지 환경"></div>
+                <div class="etc-input-box" id="etcBox_envGroup">
+                  <label class="field-label" style="font-size:0.78rem;">기타 항목 직접 입력 (쉼표로 여러 개 가능)</label>
+                  <input type="text" id="etcInput_envGroup" placeholder="예: 공사장분진, 고온스트레스" oninput="syncEtcItems('envGroup')" />
+                </div>
               </div>
+              <div class="sub-selected-box" id="subSelected_envGroup"></div>
             </div>
           </div>
         </section>
@@ -986,7 +1055,17 @@
     const STORAGE_KEYS = {
       MANAGED_TREES: `managed_trees_${PLACE_ID}`,
       NEW_TREES: `new_trees_${PLACE_ID}_${MASTER_ID}`,
-      DETAILS: `inspect_details_${PLACE_ID}_${MASTER_ID}`
+      DETAILS: `inspect_details_${PLACE_ID}_${MASTER_ID}`,
+      ITEM_ORDER: `item_order_${PLACE_ID}`
+    };
+
+    const DEFAULT_GROUP_ITEMS = {
+      leafSymptomGroup: ['점무늬(반점)', '잎마름(고사)', '황화(퇴색)', '시들음(위조)', '오갈·비대(기형)', '기타'],
+      leafPestGroup: ['진딧물류', '응애류', '방패벌레류', '식엽(나방류)', '잎말이(잎말이나방류)', '묶임(명나방류)', '터널', '충영', '기타'],
+      stemSymptomGroup: ['수피갈라짐/함몰', '가지끝고사', '혹및비대', '수지유출', '수간부후', '기타'],
+      stemPestGroup: ['깍지벌레류', '유리나방류', '나무좀류', '진딧물류', '노린재류', '기타'],
+      rootGroup: ['지제부부후', '버섯자실체', '뿌리노출.단근', '복토', '심식', '이상재', '기타'],
+      envGroup: ['토양답압', '배수불량', '토양건조', '식재공간협소', '염분.제설제 영향', '일조부족', '기타']
     };
 
     const CANOPY_SUB_LABELS = [
@@ -1005,6 +1084,7 @@
     let overlays = [];
     let managedTrees = [];
     let currentTreeId = '';
+    let editingRecordId = ''; // 진단목록에서 '열기'로 들어온 경우 기존 기록ID
     let pendingCoord = null;
     let selectedGrade = '양호';
     let currentStep = 0;
@@ -1012,12 +1092,64 @@
     let currentCanopySub = 0;
     let currentSoilSub = 0;
     let activeListTab = 'details';
-    let itemSeverities = {};
     let markerInteractionLockUntil = 0;
+
+    // 그룹별 항목 순서 (localStorage에 저장되어 고정됨)
+    let groupItemOrders = loadGroupItemOrders();
+
+    // 항목별 상세 정보: key = "groupId::itemLabel", value = { severity: 1|2|3, note: string }
+    let itemMetaMap = {};
+
+    // 그룹별 기타 입력 문자열: key = groupId, value = string
+    let etcTextMap = {};
 
     document.title = `${PLACE_NAME} · 수목 예찰·진단 맵`;
     document.getElementById('appTitle').textContent = `${PLACE_NAME} · ${SURVEY_TYPE}맵`;
     document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
+
+    function loadGroupItemOrders() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.ITEM_ORDER) || '{}');
+      const result = {};
+      Object.keys(DEFAULT_GROUP_ITEMS).forEach(gid => {
+        const base = [...DEFAULT_GROUP_ITEMS[gid]];
+        if (Array.isArray(saved[gid]) && saved[gid].length) {
+          const validSaved = saved[gid].filter(x => base.includes(x));
+          const missing = base.filter(x => !validSaved.includes(x));
+          result[gid] = [...validSaved, ...missing];
+        } else {
+          result[gid] = base;
+        }
+      });
+      return result;
+    }
+
+    function saveGroupItemOrders() {
+      localStorage.setItem(STORAGE_KEYS.ITEM_ORDER, JSON.stringify(groupItemOrders));
+    }
+
+    function renderAllGroupChips() {
+      Object.keys(DEFAULT_GROUP_ITEMS).forEach(gid => {
+        const container = document.getElementById(gid);
+        if (!container) return;
+        const order = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
+        const activeSet = new Set(getActiveChipValues(gid));
+        container.innerHTML = order.map(val =>
+          `<button type="button" class="chip ${activeSet.has(val) ? 'active' : ''}" data-val="${escapeAttr(val)}" onclick="toggleGroupChip('${gid}', this)">${escapeHtml(val)}</button>`
+        ).join('');
+      });
+    }
+
+    function getActiveChipValues(gid) {
+      return [...document.querySelectorAll(`#${gid} .chip.active`)].map(c => c.dataset.val);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    }
+
+    function escapeAttr(s) {
+      return String(s ?? '').replaceAll("'", "\\'").replaceAll('"', '&quot;');
+    }
 
     function extractCircleNumber(treeCode, fallbackSeq = '') {
       if (treeCode && treeCode.includes('-')) {
@@ -1070,7 +1202,6 @@
       }).filter(t => t.관리번호 && !isNaN(t.위도) && !isNaN(t.경도));
     }
 
-    // 시작/새로고침 시 treeList를 파싱하여 관리수목목록을 새로 채움 (신규관리번호는 유지 및 병합)
     async function refreshManagedTreeListOnStart() {
       let parsedFromCsv = [];
       if (TREE_LIST_CSV_URL) {
@@ -1101,7 +1232,6 @@
         }
       });
 
-      // 이번 회차 진단목록에 저장된 최신 수종/상태가 있으면 원번호 표시 색상 및 수종 반영
       details.forEach(d => {
         const idx = merged.findIndex(m => m.관리번호 === d.관리번호);
         if (idx >= 0) {
@@ -1114,7 +1244,6 @@
       localStorage.setItem(STORAGE_KEYS.MANAGED_TREES, JSON.stringify(managedTrees));
     }
 
-    // 클릭 좌표가 기존 원번호 마커 반경(약 24px) 안에 있는지 확인
     function findTreeNearLatLng(latlng) {
       if (!map || !managedTrees.length) return null;
       const proj = map.getProjection();
@@ -1126,9 +1255,7 @@
       managedTrees.forEach(t => {
         if (isNaN(t.위도) || isNaN(t.경도)) return;
         const treePt = proj.containerPointFromCoords(new kakao.maps.LatLng(t.위도, t.경도));
-        const dx = clickPt.x - treePt.x;
-        const dy = clickPt.y - treePt.y;
-        const dist = Math.hypot(dx, dy);
+        const dist = Math.hypot(clickPt.x - treePt.x, clickPt.y - treePt.y);
         if (dist <= minDist) {
           minDist = dist;
           nearest = t;
@@ -1138,6 +1265,7 @@
     }
 
     kakao.maps.load(async function () {
+      renderAllGroupChips();
       await refreshManagedTreeListOnStart();
       updateCounts();
 
@@ -1151,13 +1279,12 @@
         currentTreeId = managedTrees[0].관리번호;
       }
 
-      // 지도 클릭 시 원번호 근접 여부 확인 후 기존 수목 진단 또는 신규 코드 부여
       kakao.maps.event.addListener(map, 'click', function (mouseEvent) {
         if (Date.now() < markerInteractionLockUntil) return;
         const latlng = mouseEvent.latLng;
         const hitTree = findTreeNearLatLng(latlng);
         if (hitTree) {
-          openFormFromManagedTree(hitTree.관리번호);
+          openFormForNewEntry(hitTree.관리번호);
           return;
         }
         openNewTreeConfirm(latlng.getLat(), latlng.getLng());
@@ -1200,7 +1327,7 @@
           ev.preventDefault();
           ev.stopPropagation();
           markerInteractionLockUntil = Date.now() + 350;
-          openFormFromManagedTree(tree.관리번호);
+          openFormForNewEntry(tree.관리번호);
         };
 
         markerEl.addEventListener('mousedown', handleMarkerSelect);
@@ -1274,10 +1401,11 @@
       renderMapCircleMarkers();
       updateCounts();
       showToast(`관리번호 ${newCode} 부여 완료`);
-      openFormFromManagedTree(newCode);
+      openFormForNewEntry(newCode);
     }
 
-    function openFormFromManagedTree(treeCode) {
+    // 신규 입력 모드로 폼 열기
+    function openFormForNewEntry(treeCode) {
       const target = managedTrees.find(t => t.관리번호 === treeCode);
       if (!target) {
         showToast('관리수목목록에서 해당 수목을 찾을 수 없습니다.');
@@ -1285,6 +1413,8 @@
       }
 
       currentTreeId = target.관리번호;
+      editingRecordId = '';
+      document.getElementById('editModeBadge').style.display = 'none';
       renderMapCircleMarkers();
 
       document.getElementById('sheetTreeId').textContent = target.관리번호;
@@ -1293,10 +1423,117 @@
 
       document.getElementById('treeCodeDisplay').value = target.관리번호;
       document.getElementById('speciesInput').value = target.수종 || '';
+      document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
 
       resetFormInputs();
       goToStep(0);
       document.getElementById('formSheetBackdrop').classList.add('open');
+    }
+
+    // 진단목록의 '열기' 클릭 시 기존 기록을 불러와 수정 모드로 열기
+    function openExistingRecordForEdit(recordId) {
+      const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
+      const rec = details.find(d => d.기록ID === recordId);
+      if (!rec) {
+        showToast('수정할 진단 기록을 찾을 수 없습니다.');
+        return;
+      }
+
+      currentTreeId = rec.관리번호;
+      editingRecordId = rec.기록ID;
+      document.getElementById('editModeBadge').style.display = 'inline-block';
+      renderMapCircleMarkers();
+
+      const target = managedTrees.find(t => t.관리번호 === rec.관리번호);
+      document.getElementById('sheetTreeId').textContent = rec.관리번호;
+      document.getElementById('sheetTreeSpeciesInfo').textContent =
+        `수종: ${rec.수종 || target?.수종 || '미입력'} · 진단일: ${rec.진단일}`;
+
+      document.getElementById('treeCodeDisplay').value = rec.관리번호;
+      document.getElementById('speciesInput').value = rec.수종 || '';
+      document.getElementById('inspectDate').value = rec.진단일 || new Date().toISOString().slice(0, 10);
+
+      resetFormInputs();
+      selectGrade(rec.종합상태등급 || '양호');
+      setSingleChipValue('changeGroup', rec.상태변화 || '유지');
+      setSingleChipValue('rxStatusGroup', rec.처방필요여부 || '처방불필요');
+      setMultiChipValues('rxTypeGroup', (rec.추천처방유형 || '').split(';').map(s => s.trim()).filter(Boolean));
+      document.getElementById('noteInput').value = rec.특이사항 || '';
+
+      // 저장된 구조화 상세 데이터(_상세JSON) 또는 텍스트 파싱으로 복원
+      if (rec._상세JSON) {
+        itemMetaMap = { ...(rec._상세JSON.itemMetaMap || {}) };
+        etcTextMap = { ...(rec._상세JSON.etcTextMap || {}) };
+      }
+
+      const groupFieldMap = {
+        leafSymptomGroup: rec.잎_병징,
+        leafPestGroup: rec.잎_피해흔_해충,
+        stemSymptomGroup: rec.줄기가지_병징,
+        stemPestGroup: rec.줄기가지_피해흔_해충,
+        rootGroup: rec.근원부_지하부이상,
+        envGroup: rec.토양_입지환경
+      };
+
+      Object.entries(groupFieldMap).forEach(([gid, rawStr]) => {
+        const tokens = String(rawStr || '').split(';').map(s => s.trim()).filter(Boolean);
+        const baseList = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
+        const etcItems = [];
+
+        tokens.forEach(tok => {
+          // "항목명 [피해도:2 | 비고:내용]" 형태에서 항목명 추출
+          const itemName = tok.replace(/\s*\[.*\]\s*$/, '').trim();
+          const metaMatch = tok.match(/\[(.*)\]/);
+          let sev = itemMetaMap[`${gid}::${itemName}`]?.severity || 1;
+          let note = itemMetaMap[`${gid}::${itemName}`]?.note || '';
+
+          if (metaMatch && !itemMetaMap[`${gid}::${itemName}`]) {
+            const sevM = metaMatch[1].match(/피해도\s*:\s*([1-3])/);
+            const noteM = metaMatch[1].match(/비고\s*:\s*([^|]+)/);
+            if (sevM) sev = parseInt(sevM[1], 10);
+            if (noteM) note = noteM[1].trim();
+          }
+
+          if (baseList.includes(itemName)) {
+            itemMetaMap[`${gid}::${itemName}`] = { severity: sev, note };
+          } else if (itemName) {
+            etcItems.push(itemName);
+            itemMetaMap[`${gid}::${itemName}`] = { severity: sev, note };
+          }
+        });
+
+        renderAllGroupChips();
+        const activeBase = tokens
+          .map(tok => tok.replace(/\s*\[.*\]\s*$/, '').trim())
+          .filter(name => baseList.includes(name));
+
+        if (etcItems.length > 0 || (etcTextMap[gid] && etcTextMap[gid].trim())) {
+          activeBase.push('기타');
+          if (!etcTextMap[gid]) etcTextMap[gid] = etcItems.join(', ');
+        }
+
+        setMultiChipValues(gid, activeBase);
+        const etcInputEl = document.getElementById(`etcInput_${gid}`);
+        if (etcInputEl) etcInputEl.value = etcTextMap[gid] || '';
+        updateEtcBoxVisibility(gid);
+        renderSubScreenSelectedItems(gid);
+      });
+
+      goToStep(0);
+      document.getElementById('formSheetBackdrop').classList.add('open');
+    }
+
+    function setSingleChipValue(gid, val) {
+      document.querySelectorAll(`#${gid} .chip`).forEach(c => {
+        c.classList.toggle('active', c.dataset.val === val);
+      });
+    }
+
+    function setMultiChipValues(gid, vals) {
+      const set = new Set(vals);
+      document.querySelectorAll(`#${gid} .chip`).forEach(c => {
+        c.classList.toggle('active', set.has(c.dataset.val));
+      });
     }
 
     function closeFormSheet() {
@@ -1361,65 +1598,164 @@
       el.classList.toggle('active');
     }
 
-    function toggleSymptomChip(el) {
+    function toggleGroupChip(gid, el) {
       el.classList.toggle('active');
-      const group = el.closest('.chip-group');
-      const cat = group?.dataset.cat || '';
       const val = el.dataset.val;
-      const key = `${cat}::${val}`;
-
-      if (el.classList.contains('active')) {
-        if (!itemSeverities[key]) itemSeverities[key] = 1;
-      } else {
-        delete itemSeverities[key];
+      if (val !== '기타') {
+        const key = `${gid}::${val}`;
+        if (el.classList.contains('active')) {
+          if (!itemMetaMap[key]) itemMetaMap[key] = { severity: 1, note: '' };
+        } else {
+          delete itemMetaMap[key];
+        }
       }
-      renderItemSeverityControls();
+      updateEtcBoxVisibility(gid);
+      renderSubScreenSelectedItems(gid);
     }
 
-    function setItemSeverity(key, lvl) {
-      itemSeverities[key] = lvl;
-      renderItemSeverityControls();
+    function updateEtcBoxVisibility(gid) {
+      const box = document.getElementById(`etcBox_${gid}`);
+      if (!box) return;
+      const isEtcSelected = getActiveChipValues(gid).includes('기타');
+      box.classList.toggle('active', isEtcSelected);
     }
 
-    function renderItemSeverityControls() {
-      const container = document.getElementById('itemSeverityList');
-      const keys = Object.keys(itemSeverities);
-      if (!keys.length) {
-        container.innerHTML = '<div style="font-size:0.78rem; color:#6b7280;">항목을 선택하면 항목별로 1~4 피해도를 개별로 선택할 수 있습니다.</div>';
+    function syncEtcItems(gid) {
+      const inputEl = document.getElementById(`etcInput_${gid}`);
+      const raw = inputEl ? inputEl.value : '';
+      etcTextMap[gid] = raw;
+
+      const parsedEtc = parseEtcText(raw);
+      // 기존 기타 항목 메타 중 현재 입력에 없는 것은 제거
+      Object.keys(itemMetaMap).forEach(k => {
+        if (k.startsWith(`${gid}::`)) {
+          const name = k.slice(gid.length + 2);
+          const baseList = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
+          if (!baseList.includes(name) && !parsedEtc.includes(name)) {
+            delete itemMetaMap[k];
+          }
+        }
+      });
+
+      parsedEtc.forEach(name => {
+        const key = `${gid}::${name}`;
+        if (!itemMetaMap[key]) itemMetaMap[key] = { severity: 1, note: '' };
+      });
+
+      renderSubScreenSelectedItems(gid);
+    }
+
+    function parseEtcText(raw) {
+      return String(raw || '')
+        .split(/[,;]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    // 현재 하부단계에서 선택된 항목들 목록 구성 (고정된 groupItemOrders 순 + 기타 입력 항목 순)
+    function getSelectedItemsForGroup(gid) {
+      const activeBase = getActiveChipValues(gid).filter(v => v !== '기타');
+      const order = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
+      const orderedBase = activeBase.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+
+      const isEtcActive = getActiveChipValues(gid).includes('기타');
+      const etcList = isEtcActive ? parseEtcText(etcTextMap[gid] || '') : [];
+
+      return [...orderedBase, ...etcList];
+    }
+
+    function setItemSeverity3(gid, itemName, lvl) {
+      const key = `${gid}::${itemName}`;
+      if (!itemMetaMap[key]) itemMetaMap[key] = { severity: lvl, note: '' };
+      else itemMetaMap[key].severity = lvl;
+      renderSubScreenSelectedItems(gid);
+    }
+
+    function setItemNote(gid, itemName, noteVal) {
+      const key = `${gid}::${itemName}`;
+      if (!itemMetaMap[key]) itemMetaMap[key] = { severity: 1, note: noteVal };
+      else itemMetaMap[key].note = noteVal;
+    }
+
+    // 항목 순서 이동(▲/▼) 및 localStorage에 고정 저장
+    function moveItemOrder(gid, itemName, direction) {
+      const order = [...(groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid])];
+      const idx = order.indexOf(itemName);
+      if (idx < 0) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= order.length) return;
+
+      [order[idx], order[targetIdx]] = [order[targetIdx], order[idx]];
+      groupItemOrders[gid] = order;
+      saveGroupItemOrders();
+
+      renderAllGroupChips();
+      renderSubScreenSelectedItems(gid);
+      showToast('항목 순서가 저장되었습니다.');
+    }
+
+    // 하부단계 화면 내부에 선택된 항목 + 피해도(1~3) + 비고 렌더링
+    function renderSubScreenSelectedItems(gid) {
+      const container = document.getElementById(`subSelected_${gid}`);
+      if (!container) return;
+
+      const selectedList = getSelectedItemsForGroup(gid);
+      if (!selectedList.length) {
+        container.innerHTML = '<div style="font-size:0.76rem; color:#6b7280;">선택된 항목이 없습니다. 항목을 누르면 피해도(1~3)와 비고를 입력할 수 있습니다.</div>';
         return;
       }
 
-      container.innerHTML = keys.map(key => {
-        const [cat, val] = key.split('::');
-        const curLvl = itemSeverities[key] || 1;
-        const btns = [1, 2, 3, 4].map(n =>
-          `<button type="button" class="sev-mini-btn ${curLvl === n ? 'active' : ''}" onclick="setItemSeverity('${key.replaceAll("'", "\\'")}', ${n})">${n}</button>`
+      const order = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
+
+      container.innerHTML = `<div class="sub-selected-title">선택 항목별 피해도(1~3) · 비고 · 순서</div>` + selectedList.map(itemName => {
+        const key = `${gid}::${itemName}`;
+        const meta = itemMetaMap[key] || { severity: 1, note: '' };
+        const sev = [1, 2, 3].includes(meta.severity) ? meta.severity : 1;
+        const canMove = order.includes(itemName);
+
+        const sevBtns = [1, 2, 3].map(n =>
+          `<button type="button" class="sev-mini-btn ${sev === n ? 'active' : ''}" onclick="setItemSeverity3('${escapeAttr(gid)}', '${escapeAttr(itemName)}', ${n})">${n}</button>`
         ).join('');
+
+        const orderBtns = canMove ? `
+          <div class="order-btn-group" title="항목 순서 이동(고정)">
+            <button type="button" class="order-btn" onclick="moveItemOrder('${escapeAttr(gid)}', '${escapeAttr(itemName)}', -1)">▲</button>
+            <button type="button" class="order-btn" onclick="moveItemOrder('${escapeAttr(gid)}', '${escapeAttr(itemName)}', 1)">▼</button>
+          </div>
+        ` : '';
+
         return `
-          <div class="item-sev-row">
-            <span>[${cat}] ${val}</span>
-            <div class="sev-mini-group">${btns}</div>
+          <div class="item-detail-card">
+            <div class="item-detail-top">
+              <span class="item-detail-name">${escapeHtml(itemName)}</span>
+              <div class="item-detail-controls">
+                <div class="sev-mini-group">${sevBtns}</div>
+                ${orderBtns}
+              </div>
+            </div>
+            <input type="text" class="item-note-input" placeholder="${escapeAttr(itemName)} 비고 입력" value="${escapeHtml(meta.note || '')}" oninput="setItemNote('${escapeAttr(gid)}', '${escapeAttr(itemName)}', this.value)" />
           </div>
         `;
       }).join('');
     }
 
-    function getActiveChips(groupId) {
-      return [...document.querySelectorAll(`#${groupId} .chip.active`)].map(c => c.dataset.val);
-    }
-
     function resetFormInputs() {
       selectGrade('양호');
-      itemSeverities = {};
-      renderItemSeverityControls();
+      itemMetaMap = {};
+      etcTextMap = {};
       currentCanopySub = 0;
       currentSoilSub = 0;
 
-      ['leafSymptomGroup', 'leafPestGroup', 'stemSymptomGroup', 'stemPestGroup', 'rootGroup', 'envGroup', 'rxTypeGroup']
-        .forEach(gid => {
-          document.querySelectorAll(`#${gid} .chip`).forEach(c => c.classList.remove('active'));
-        });
+      renderAllGroupChips();
 
+      Object.keys(DEFAULT_GROUP_ITEMS).forEach(gid => {
+        const etcInput = document.getElementById(`etcInput_${gid}`);
+        if (etcInput) etcInput.value = '';
+        updateEtcBoxVisibility(gid);
+        renderSubScreenSelectedItems(gid);
+      });
+
+      document.querySelectorAll('#rxTypeGroup .chip').forEach(c => c.classList.remove('active'));
       document.querySelectorAll('#changeGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.val === '유지'));
       document.querySelectorAll('#rxStatusGroup .chip').forEach(c => c.classList.toggle('active', c.dataset.val === '처방불필요'));
       document.getElementById('noteInput').value = '';
@@ -1429,6 +1765,28 @@
       resetFormInputs();
       selectGrade('양호');
       saveAndReturnToMap();
+    }
+
+    function formatGroupItemsForCsv(gid) {
+      const items = getSelectedItemsForGroup(gid);
+      return items.map(name => {
+        const meta = itemMetaMap[`${gid}::${name}`] || { severity: 1, note: '' };
+        const notePart = meta.note ? ` | 비고:${meta.note}` : '';
+        return `${name} [피해도:${meta.severity}${notePart}]`;
+      }).join('; ');
+    }
+
+    function collectAllItemSeverityAndNoteSummary() {
+      const allGids = Object.keys(DEFAULT_GROUP_ITEMS);
+      const lines = [];
+      allGids.forEach(gid => {
+        const cat = document.getElementById(gid)?.dataset.cat || gid;
+        getSelectedItemsForGroup(gid).forEach(name => {
+          const meta = itemMetaMap[`${gid}::${name}`] || { severity: 1, note: '' };
+          lines.push(`[${cat}] ${name}: 피해도 ${meta.severity}${meta.note ? ` (비고: ${meta.note})` : ''}`);
+        });
+      });
+      return lines.join(' / ');
     }
 
     function saveAndReturnToMap() {
@@ -1450,12 +1808,10 @@
         localStorage.setItem(STORAGE_KEYS.MANAGED_TREES, JSON.stringify(managedTrees));
       }
 
-      const individualSeverityText = Object.entries(itemSeverities)
-        .map(([k, v]) => `${k.replace('::', ' ')} (${v})`)
-        .join('; ');
+      const recordId = editingRecordId || `${currentTreeId}_${dateStr.replaceAll('-', '')}_${Date.now()}`;
 
       const record = {
-        기록ID: `${currentTreeId}_${dateStr.replaceAll('-', '')}`,
+        기록ID: recordId,
         현장ID: PLACE_ID,
         현장명: PLACE_NAME,
         관리번호: currentTreeId,
@@ -1464,19 +1820,23 @@
         조사구분: SURVEY_TYPE,
         수종: species,
         종합상태등급: selectedGrade,
-        상태변화: getActiveChips('changeGroup')[0] || '유지',
-        잎_병징: getActiveChips('leafSymptomGroup').join('; '),
-        잎_피해흔_해충: getActiveChips('leafPestGroup').join('; '),
-        줄기가지_병징: getActiveChips('stemSymptomGroup').join('; '),
-        줄기가지_피해흔_해충: getActiveChips('stemPestGroup').join('; '),
-        항목별_피해도: individualSeverityText,
-        근원부_지하부이상: getActiveChips('rootGroup').join('; '),
-        토양_입지환경: getActiveChips('envGroup').join('; '),
-        처방필요여부: getActiveChips('rxStatusGroup')[0] || '처방불필요',
-        추천처방유형: getActiveChips('rxTypeGroup').join('; '),
+        상태변화: getActiveChipValues('changeGroup')[0] || '유지',
+        잎_병징: formatGroupItemsForCsv('leafSymptomGroup'),
+        잎_피해흔_해충: formatGroupItemsForCsv('leafPestGroup'),
+        줄기가지_병징: formatGroupItemsForCsv('stemSymptomGroup'),
+        줄기가지_피해흔_해충: formatGroupItemsForCsv('stemPestGroup'),
+        근원부_지하부이상: formatGroupItemsForCsv('rootGroup'),
+        토양_입지환경: formatGroupItemsForCsv('envGroup'),
+        항목별_피해도_비고: collectAllItemSeverityAndNoteSummary(),
+        처방필요여부: getActiveChipValues('rxStatusGroup')[0] || '처방불필요',
+        추천처방유형: getActiveChipValues('rxTypeGroup').join('; '),
         특이사항: document.getElementById('noteInput').value.trim(),
         위도: managedTrees[treeIdx]?.위도 ?? '',
-        경도: managedTrees[treeIdx]?.경도 ?? ''
+        경도: managedTrees[treeIdx]?.경도 ?? '',
+        _상세JSON: {
+          itemMetaMap: { ...itemMetaMap },
+          etcTextMap: { ...etcTextMap }
+        }
       };
 
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
@@ -1485,6 +1845,7 @@
       else details.push(record);
       localStorage.setItem(STORAGE_KEYS.DETAILS, JSON.stringify(details));
 
+      editingRecordId = '';
       renderMapCircleMarkers();
       updateCounts();
       closeFormSheet();
@@ -1507,9 +1868,9 @@
       document.getElementById('tabManagedList').classList.toggle('active', tab === 'managed');
 
       const titles = {
-        details: '이번 회차 진단목록 (Detail)',
+        details: '이번 회차 진단목록 (열기: 기존 기록 수정)',
         newTrees: '신규관리번호 목록 (관리수목 추가분)',
-        managed: '관리수목목록 (클릭하여 진단 입력)'
+        managed: '관리수목목록 (클릭하여 새 진단 입력)'
       };
       document.getElementById('listModalTitle').textContent = titles[tab] || '목록';
       renderListModalItems();
@@ -1532,12 +1893,12 @@
         body.innerHTML = details.map((d, idx) => `
           <div class="list-item-card">
             <div class="list-item-main">
-              <div class="list-item-title">${d.관리번호} · ${d.수종 || '수종미상'} [${d.종합상태등급}]</div>
-              <div class="list-item-meta">진단일: ${d.진단일} | 변화: ${d.상태변화} | 항목별 피해도: ${d.항목별_피해도 || '-'}</div>
-              <div class="list-item-meta">잎: ${d.잎_병징 || '-'} / ${d.잎_피해흔_해충 || '-'} · 줄기/가지: ${d.줄기가지_병징 || '-'} / ${d.줄기가지_피해흔_해충 || '-'}</div>
+              <div class="list-item-title">${escapeHtml(d.관리번호)} · ${escapeHtml(d.수종 || '수종미상')} [${escapeHtml(d.종합상태등급)}]</div>
+              <div class="list-item-meta">진단일: ${escapeHtml(d.진단일)} | 변화: ${escapeHtml(d.상태변화)} | 처방: ${escapeHtml(d.처방필요여부)}</div>
+              <div class="list-item-meta">${escapeHtml(d.항목별_피해도_비고 || '선택 항목 없음')}</div>
             </div>
             <div class="list-item-actions">
-              <button type="button" class="mini-btn" onclick="jumpToTreeFromModal('${d.관리번호}')">열기</button>
+              <button type="button" class="mini-btn" onclick="openEditFromModal('${escapeAttr(d.기록ID)}')">열기</button>
               <button type="button" class="mini-btn danger" onclick="deleteDetailItem(${idx})">삭제</button>
             </div>
           </div>
@@ -1550,11 +1911,11 @@
         body.innerHTML = newTrees.map((t, idx) => `
           <div class="list-item-card">
             <div class="list-item-main">
-              <div class="list-item-title">${t.관리번호} (${t.수종 || '수종미상'})</div>
+              <div class="list-item-title">${escapeHtml(t.관리번호)} (${escapeHtml(t.수종 || '수종미상')})</div>
               <div class="list-item-meta">위도: ${t.위도}, 경도: ${t.경도}</div>
             </div>
             <div class="list-item-actions">
-              <button type="button" class="mini-btn" onclick="jumpToTreeFromModal('${t.관리번호}')">열기</button>
+              <button type="button" class="mini-btn" onclick="jumpToTreeFromModal('${escapeAttr(t.관리번호)}')">열기</button>
               <button type="button" class="mini-btn danger" onclick="deleteNewTreeItem(${idx})">삭제</button>
             </div>
           </div>
@@ -1565,17 +1926,22 @@
           return;
         }
         body.innerHTML = managedTrees.map(t => `
-          <div class="list-item-card clickable-row" onclick="jumpToTreeFromModal('${t.관리번호}')">
+          <div class="list-item-card clickable-row" onclick="jumpToTreeFromModal('${escapeAttr(t.관리번호)}')">
             <div class="list-item-main">
-              <div class="list-item-title">원번호 ${extractCircleNumber(t.관리번호, t.원번호)} · ${t.관리번호} (${t.수종 || '수종미상'})</div>
-              <div class="list-item-meta">상태: ${t.상태 || '양호'} | 위도: ${t.위도}, 경도: ${t.경도}</div>
+              <div class="list-item-title">원번호 ${escapeHtml(extractCircleNumber(t.관리번호, t.원번호))} · ${escapeHtml(t.관리번호)} (${escapeHtml(t.수종 || '수종미상')})</div>
+              <div class="list-item-meta">상태: ${escapeHtml(t.상태 || '양호')} | 위도: ${t.위도}, 경도: ${t.경도}</div>
             </div>
             <div class="list-item-actions">
-              <button type="button" class="mini-btn" onclick="event.stopPropagation(); jumpToTreeFromModal('${t.관리번호}')">진단 입력</button>
+              <button type="button" class="mini-btn" onclick="event.stopPropagation(); jumpToTreeFromModal('${escapeAttr(t.관리번호)}')">진단 입력</button>
             </div>
           </div>
         `).join('');
       }
+    }
+
+    function openEditFromModal(recordId) {
+      closeListModal();
+      openExistingRecordForEdit(recordId);
     }
 
     function jumpToTreeFromModal(treeCode) {
@@ -1584,7 +1950,7 @@
       if (target && map && !isNaN(target.위도) && !isNaN(target.경도)) {
         map.setCenter(new kakao.maps.LatLng(target.위도, target.경도));
       }
-      openFormFromManagedTree(treeCode);
+      openFormForNewEntry(treeCode);
     }
 
     function deleteDetailItem(idx) {
@@ -1616,8 +1982,8 @@
       '기록ID', '현장ID', '현장명', '관리번호', 'Master', '진단일', '조사구분',
       '수종', '종합상태등급', '상태변화',
       '잎_병징', '잎_피해흔_해충', '줄기가지_병징', '줄기가지_피해흔_해충',
-      '항목별_피해도',
       '근원부_지하부이상', '토양_입지환경',
+      '항목별_피해도_비고',
       '처방필요여부', '추천처방유형', '특이사항', '위도', '경도'
     ];
 
