@@ -607,7 +607,7 @@
       display: block;
     }
 
-    /* 하부단계 내부 선택 항목 + 피해도(1~3) + 비고 + 순서이동 */
+    /* 하부단계 내부 선택 항목 + 요약헤더 + 독립 스크롤 영역 */
     .sub-selected-box {
       border-top: 1px solid #e5e7eb;
       padding-top: 8px;
@@ -616,10 +616,53 @@
       gap: 6px;
     }
 
+    .sub-selected-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .sub-selected-title {
       font-size: 0.78rem;
       font-weight: 800;
       color: #1e3a8a;
+    }
+
+    .sub-selected-summary {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #374151;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .toggle-list-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1f2937;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sub-selected-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sub-selected-scroll.collapsed {
+      display: none;
     }
 
     .item-detail-card {
@@ -630,6 +673,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .item-detail-top {
@@ -1084,7 +1128,7 @@
     let overlays = [];
     let managedTrees = [];
     let currentTreeId = '';
-    let editingRecordId = ''; // 진단목록에서 '열기'로 들어온 경우 기존 기록ID
+    let editingRecordId = '';
     let pendingCoord = null;
     let selectedGrade = '양호';
     let currentStep = 0;
@@ -1094,14 +1138,10 @@
     let activeListTab = 'details';
     let markerInteractionLockUntil = 0;
 
-    // 그룹별 항목 순서 (localStorage에 저장되어 고정됨)
     let groupItemOrders = loadGroupItemOrders();
-
-    // 항목별 상세 정보: key = "groupId::itemLabel", value = { severity: 1|2|3, note: string }
     let itemMetaMap = {};
-
-    // 그룹별 기타 입력 문자열: key = groupId, value = string
     let etcTextMap = {};
+    let collapsedGroups = {};
 
     document.title = `${PLACE_NAME} · 수목 예찰·진단 맵`;
     document.getElementById('appTitle').textContent = `${PLACE_NAME} · ${SURVEY_TYPE}맵`;
@@ -1404,7 +1444,6 @@
       openFormForNewEntry(newCode);
     }
 
-    // 신규 입력 모드로 폼 열기
     function openFormForNewEntry(treeCode) {
       const target = managedTrees.find(t => t.관리번호 === treeCode);
       if (!target) {
@@ -1430,7 +1469,6 @@
       document.getElementById('formSheetBackdrop').classList.add('open');
     }
 
-    // 진단목록의 '열기' 클릭 시 기존 기록을 불러와 수정 모드로 열기
     function openExistingRecordForEdit(recordId) {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
       const rec = details.find(d => d.기록ID === recordId);
@@ -1460,7 +1498,6 @@
       setMultiChipValues('rxTypeGroup', (rec.추천처방유형 || '').split(';').map(s => s.trim()).filter(Boolean));
       document.getElementById('noteInput').value = rec.특이사항 || '';
 
-      // 저장된 구조화 상세 데이터(_상세JSON) 또는 텍스트 파싱으로 복원
       if (rec._상세JSON) {
         itemMetaMap = { ...(rec._상세JSON.itemMetaMap || {}) };
         etcTextMap = { ...(rec._상세JSON.etcTextMap || {}) };
@@ -1481,7 +1518,6 @@
         const etcItems = [];
 
         tokens.forEach(tok => {
-          // "항목명 [피해도:2 | 비고:내용]" 형태에서 항목명 추출
           const itemName = tok.replace(/\s*\[.*\]\s*$/, '').trim();
           const metaMatch = tok.match(/\[(.*)\]/);
           let sev = itemMetaMap[`${gid}::${itemName}`]?.severity || 1;
@@ -1626,7 +1662,6 @@
       etcTextMap[gid] = raw;
 
       const parsedEtc = parseEtcText(raw);
-      // 기존 기타 항목 메타 중 현재 입력에 없는 것은 제거
       Object.keys(itemMetaMap).forEach(k => {
         if (k.startsWith(`${gid}::`)) {
           const name = k.slice(gid.length + 2);
@@ -1652,7 +1687,6 @@
         .filter(Boolean);
     }
 
-    // 현재 하부단계에서 선택된 항목들 목록 구성 (고정된 groupItemOrders 순 + 기타 입력 항목 순)
     function getSelectedItemsForGroup(gid) {
       const activeBase = getActiveChipValues(gid).filter(v => v !== '기타');
       const order = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
@@ -1677,7 +1711,6 @@
       else itemMetaMap[key].note = noteVal;
     }
 
-    // 항목 순서 이동(▲/▼) 및 localStorage에 고정 저장
     function moveItemOrder(gid, itemName, direction) {
       const order = [...(groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid])];
       const idx = order.indexOf(itemName);
@@ -1694,7 +1727,11 @@
       showToast('항목 순서가 저장되었습니다.');
     }
 
-    // 하부단계 화면 내부에 선택된 항목 + 피해도(1~3) + 비고 렌더링
+    function toggleSelectedListCollapse(gid) {
+      collapsedGroups[gid] = !collapsedGroups[gid];
+      renderSubScreenSelectedItems(gid);
+    }
+
     function renderSubScreenSelectedItems(gid) {
       const container = document.getElementById(`subSelected_${gid}`);
       if (!container) return;
@@ -1706,8 +1743,15 @@
       }
 
       const order = groupItemOrders[gid] || DEFAULT_GROUP_ITEMS[gid];
+      let maxSev = 1;
+      selectedList.forEach(itemName => {
+        const s = itemMetaMap[`${gid}::${itemName}`]?.severity || 1;
+        if (s > maxSev) maxSev = s;
+      });
 
-      container.innerHTML = `<div class="sub-selected-title">선택 항목별 피해도(1~3) · 비고 · 순서</div>` + selectedList.map(itemName => {
+      const isCollapsed = !!collapsedGroups[gid];
+
+      const cardsHtml = selectedList.map(itemName => {
         const key = `${gid}::${itemName}`;
         const meta = itemMetaMap[key] || { severity: 1, note: '' };
         const sev = [1, 2, 3].includes(meta.severity) ? meta.severity : 1;
@@ -1737,12 +1781,26 @@
           </div>
         `;
       }).join('');
+
+      container.innerHTML = `
+        <div class="sub-selected-header">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="sub-selected-title">선택 항목 (${selectedList.length}건)</span>
+            <span class="sub-selected-summary">최고 피해도 ${maxSev}단계</span>
+          </div>
+          <button type="button" class="toggle-list-btn" onclick="toggleSelectedListCollapse('${escapeAttr(gid)}')">
+            ${isCollapsed ? '목록 펼치기 ▼' : '목록 접기 ▲'}
+          </button>
+        </div>
+        <div class="sub-selected-scroll ${isCollapsed ? 'collapsed' : ''}">${cardsHtml}</div>
+      `;
     }
 
     function resetFormInputs() {
       selectGrade('양호');
       itemMetaMap = {};
       etcTextMap = {};
+      collapsedGroups = {};
       currentCanopySub = 0;
       currentSoilSub = 0;
 
