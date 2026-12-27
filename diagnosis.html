@@ -19,7 +19,7 @@
       --danger: #dc2626;
       --dead: #4b5563;
       --radius: 12px;
-      --marker-font-size: 16px;
+      --marker-diameter: 22px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -112,7 +112,6 @@
     .top-btn.amber { background: #b45309; border-color: #b45309; }
     .top-btn.red { background: #dc2626; border-color: #dc2626; }
 
-    /* 상단 오른쪽 설정 팝업 */
     .top-settings-popover {
       display: none;
       position: fixed;
@@ -129,9 +128,7 @@
       width: 224px;
     }
 
-    .top-settings-popover.open {
-      display: flex;
-    }
+    .top-settings-popover.open { display: flex; }
 
     .popover-section-title {
       font-size: 0.74rem;
@@ -183,27 +180,10 @@
       width: 100%;
     }
 
-    .fab-btn.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .fab-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .fab-btn.active-filter { background: #dc2626; color: #fff; border-color: #dc2626; }
 
-    .fab-btn.active-filter {
-      background: #dc2626;
-      color: #fff;
-      border-color: #dc2626;
-    }
-
-    #map-wrapper {
-      position: fixed;
-      top: 58px;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 10;
-    }
-
+    #map-wrapper { position: fixed; top: 58px; left: 0; right: 0; bottom: 0; z-index: 10; }
     #map { width: 100%; height: 100%; }
 
     .map-legend {
@@ -233,16 +213,17 @@
     }
 
     .tree-circle-marker {
+      width: var(--marker-diameter);
+      height: var(--marker-diameter);
       border-radius: 50%;
       color: #fff;
-      font-size: var(--marker-font-size);
-      width: calc(var(--marker-font-size) * 2.1);
-      height: calc(var(--marker-font-size) * 2.1);
+      font-size: calc(var(--marker-diameter) * 0.46);
+      line-height: 1;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2.5px solid #ffffff;
+      border: 2px solid #ffffff;
       box-shadow: 0 2px 7px rgba(0, 0, 0, 0.38);
       cursor: pointer;
       transform: translate(-50%, -50%);
@@ -323,11 +304,7 @@
       flex-wrap: wrap;
     }
 
-    .list-header-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .list-header-actions { display: flex; gap: 6px; align-items: center; }
 
     .list-modal-body {
       padding: 12px;
@@ -364,11 +341,7 @@
       cursor: pointer;
     }
 
-    .mini-btn.danger {
-      color: #b91c1c;
-      border-color: #fca5a5;
-      background: #fef2f2;
-    }
+    .mini-btn.danger { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
 
     .form-sheet-backdrop {
       display: none;
@@ -418,20 +391,6 @@
       margin-left: 6px;
     }
 
-    .compare-banner {
-      background: #eff6ff;
-      border-bottom: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 7px 14px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
     .step-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -453,11 +412,7 @@
       text-align: center;
     }
 
-    .step-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .step-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
     .sheet-body {
       flex: 1 1 auto;
@@ -570,16 +525,16 @@
     </div>
   </header>
 
-  <!-- 상단 오른쪽 설정 팝업 (기존 4개 기능 + 원번호 크기 14~22) -->
+  <!-- 상단 오른쪽 설정 팝업 (원번호 직경 14~22 + 기존 4개 기능) -->
   <div class="top-settings-popover" id="topSettingsPopover">
     <div>
-      <div class="popover-section-title">원번호 크기</div>
+      <div class="popover-section-title">원번호 직경 (px)</div>
       <div class="marker-size-btns" id="markerSizeBtns">
-        <button type="button" class="size-chip-btn" data-size="14" onclick="setMarkerFontSize(14)">14</button>
-        <button type="button" class="size-chip-btn" data-size="16" onclick="setMarkerFontSize(16)">16</button>
-        <button type="button" class="size-chip-btn" data-size="18" onclick="setMarkerFontSize(18)">18</button>
-        <button type="button" class="size-chip-btn" data-size="20" onclick="setMarkerFontSize(20)">20</button>
-        <button type="button" class="size-chip-btn" data-size="22" onclick="setMarkerFontSize(22)">22</button>
+        <button type="button" class="size-chip-btn" data-size="14" onclick="setMarkerDiameter(14)">14</button>
+        <button type="button" class="size-chip-btn" data-size="16" onclick="setMarkerDiameter(16)">16</button>
+        <button type="button" class="size-chip-btn" data-size="18" onclick="setMarkerDiameter(18)">18</button>
+        <button type="button" class="size-chip-btn" data-size="20" onclick="setMarkerDiameter(20)">20</button>
+        <button type="button" class="size-chip-btn" data-size="22" onclick="setMarkerDiameter(22)">22</button>
       </div>
     </div>
     <div class="popover-divider"></div>
@@ -613,7 +568,7 @@
     </div>
   </div>
 
-  <!-- 스택 목록 모달 (관리수목 탭 제거, 스택 리스트만 표시) -->
+  <!-- 스택 목록 모달 -->
   <div class="modal-backdrop" id="stackModal" onclick="if(event.target===this) closeStackModal()">
     <div class="list-modal-box">
       <div class="list-modal-header">
@@ -655,11 +610,6 @@
         </div>
       </div>
 
-      <div class="compare-banner" id="compareBanner">
-        <span id="compareBannerText">스택 직전 이력: 없음</span>
-        <button type="button" class="toggle-list-btn" onclick="applySuggestedChange()">추천 변화 적용</button>
-      </div>
-
       <div class="step-nav" id="stepNav">
         <button type="button" class="step-tab active" data-step="0" onclick="goToStep(0)">1. 상태·변화</button>
         <button type="button" class="step-tab" data-step="1" onclick="goToStep(1)">2. 지상부</button>
@@ -686,7 +636,7 @@
               </div>
             </div>
             <div>
-              <label class="field-label">직전 대비 상태변화 <span id="suggestedChangeText" style="color:#1e40af; font-weight:700;"></span></label>
+              <label class="field-label">직전 대비 상태변화</label>
               <div class="chip-group" id="changeGroup">
                 <button type="button" class="chip active" data-val="유지" onclick="selectSingleChip('changeGroup', this)">유지</button>
                 <button type="button" class="chip" data-val="호전" onclick="selectSingleChip('changeGroup', this)">호전</button>
@@ -826,7 +776,7 @@
       MANAGED_TREES: `managed_trees_${PLACE_ID}`,
       DETAILS: `inspect_details_${PLACE_ID}_${MASTER_ID}`,
       ITEM_ORDER: `item_order_${PLACE_ID}`,
-      MARKER_SIZE: `marker_font_size_${PLACE_ID}`
+      MARKER_DIAMETER: `marker_diameter_${PLACE_ID}`
     };
 
     const DEFAULT_GROUP_ITEMS = {
@@ -845,7 +795,7 @@
     let map = null, overlays = [], userLocationOverlay = null, managedTrees = [];
     let currentTreeId = '', editingRecordId = '', pendingCoord = null;
     let selectedGrade = '양호', currentStep = 0, currentCanopySub = 0, currentSoilSub = 0;
-    let onlyWorsened = false, suggestedChange = '유지';
+    let onlyWorsened = false;
     let markerInteractionLockUntil = 0;
     let groupItemOrders = loadGroupItemOrders();
     let itemMetaMap = {}, etcTextMap = {}, collapsedGroups = {};
@@ -854,8 +804,8 @@
     document.getElementById('appTitle').textContent = `${PLACE_NAME} · ${SURVEY_TYPE}맵 (v1.1)`;
     document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
 
-    const savedMarkerSize = parseInt(localStorage.getItem(STORAGE_KEYS.MARKER_SIZE), 10);
-    setMarkerFontSize([14, 16, 18, 20, 22].includes(savedMarkerSize) ? savedMarkerSize : 16, false);
+    const savedMarkerDiameter = parseInt(localStorage.getItem(STORAGE_KEYS.MARKER_DIAMETER), 10);
+    setMarkerDiameter([14, 16, 18, 20, 22].includes(savedMarkerDiameter) ? savedMarkerDiameter : 22, false);
 
     function toggleSettingsPopover(forceState) {
       const pop = document.getElementById('topSettingsPopover');
@@ -863,13 +813,13 @@
       else pop.classList.toggle('open');
     }
 
-    function setMarkerFontSize(size, showMsg = true) {
-      document.documentElement.style.setProperty('--marker-font-size', `${size}px`);
-      localStorage.setItem(STORAGE_KEYS.MARKER_SIZE, String(size));
+    function setMarkerDiameter(diameter, showMsg = true) {
+      document.documentElement.style.setProperty('--marker-diameter', `${diameter}px`);
+      localStorage.setItem(STORAGE_KEYS.MARKER_DIAMETER, String(diameter));
       document.querySelectorAll('#markerSizeBtns .size-chip-btn').forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === size);
+        btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === diameter);
       });
-      if (showMsg) showToast(`원번호 크기를 ${size}px로 변경했습니다.`);
+      if (showMsg) showToast(`원번호 직경을 ${diameter}px로 변경했습니다.`);
     }
 
     function moveToCurrentLocation() {
@@ -880,10 +830,8 @@
       showToast('현재 위치 확인 중...');
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
+          const latlng = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
           if (!map) return;
-          const latlng = new kakao.maps.LatLng(lat, lng);
           map.setCenter(latlng);
           map.setLevel(2);
 
@@ -1012,43 +960,9 @@
         });
     }
 
-    function getPreviousRecord(treeCode) {
-      const arr = getStackRecordsByTree(treeCode);
-      if (arr.length) {
-        return { 진단일: arr[0].진단일, 종합상태등급: arr[0].종합상태등급, 요약: arr[0].항목별_피해도_비고 || '정상' };
-      }
-      return null;
-    }
-
-    function computeSuggestedChange(treeCode, currentGrade) {
-      const prev = getPreviousRecord(treeCode);
-      if (!prev) return '신규';
-      const prevRank = GRADE_RANK[prev.종합상태등급] || 1;
-      const curRank = GRADE_RANK[currentGrade] || 1;
-      if (curRank > prevRank) return '악화';
-      if (curRank < prevRank) return '호전';
-      return '유지';
-    }
-
-    function updateComparisonUI(treeCode) {
-      const stackRecords = getStackRecordsByTree(treeCode);
+    function refreshTreeHistoryBadge(treeCode) {
       const countEl = document.getElementById('treeStackHistoryCount');
-      if (countEl) countEl.textContent = stackRecords.length;
-
-      const prev = stackRecords.length ? stackRecords[0] : null;
-      const bannerText = document.getElementById('compareBannerText');
-      suggestedChange = computeSuggestedChange(treeCode, selectedGrade);
-      if (prev) {
-        bannerText.textContent = `스택 직전(${prev.진단일}): ${prev.종합상태등급} ${prev.항목별_피해도_비고 ? '· ' + prev.항목별_피해도_비고 : ''} → 추천변화: ${suggestedChange}`;
-      } else {
-        bannerText.textContent = `스택 이력 없음 → 추천변화: ${suggestedChange}`;
-      }
-      document.getElementById('suggestedChangeText').textContent = `(추천: ${suggestedChange})`;
-    }
-
-    function applySuggestedChange() {
-      setSingleChipValue('changeGroup', suggestedChange);
-      showToast(`상태변화를 '${suggestedChange}'로 적용했습니다.`);
+      if (countEl) countEl.textContent = getStackRecordsByTree(treeCode).length;
     }
 
     function openTreeHistoryModal(treeCode) {
@@ -1196,8 +1110,7 @@
       document.getElementById('speciesInput').value = target.수종 || '';
       document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
       resetFormInputs();
-      updateComparisonUI(target.관리번호);
-      setSingleChipValue('changeGroup', suggestedChange);
+      refreshTreeHistoryBadge(target.관리번호);
       runAutoAnalysis();
       goToStep(0);
       document.getElementById('formSheetBackdrop').classList.add('open');
@@ -1261,7 +1174,7 @@
         updateEtcBoxVisibility(gid);
         renderSubScreenSelectedItems(gid);
       });
-      updateComparisonUI(rec.관리번호);
+      refreshTreeHistoryBadge(rec.관리번호);
       runAutoAnalysis();
       goToStep(0);
       document.getElementById('formSheetBackdrop').classList.add('open');
@@ -1313,7 +1226,6 @@
     function selectGrade(val) {
       selectedGrade = val;
       document.querySelectorAll('#gradeGroup .grade-btn').forEach(b => b.classList.toggle('active', b.dataset.val === val));
-      if (currentTreeId) updateComparisonUI(currentTreeId);
       runAutoAnalysis();
     }
     function selectSingleChip(gid, el) { document.querySelectorAll(`#${gid} .chip`).forEach(c => c.classList.remove('active')); el.classList.add('active'); }
