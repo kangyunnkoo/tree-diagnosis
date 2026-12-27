@@ -19,6 +19,7 @@
       --danger: #dc2626;
       --dead: #4b5563;
       --radius: 12px;
+      --marker-font-size: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -84,8 +85,8 @@
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.74rem;
+      padding: 6px 10px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -93,6 +94,7 @@
 
     .top-btn.blue { background: #2563eb; border-color: #2563eb; }
     .top-btn.amber { background: #b45309; border-color: #b45309; }
+    .top-btn.red { background: #dc2626; border-color: #dc2626; }
 
     #map-wrapper {
       position: fixed;
@@ -131,26 +133,101 @@
       margin-right: 3px;
     }
 
-    .map-fab-group {
+    /* 우측 하단 설정 아이콘 & 원번호 크기 조정 영역 */
+    .map-settings-dock {
       position: fixed;
       right: 12px;
       bottom: 20px;
       z-index: 25;
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       gap: 8px;
+    }
+
+    .settings-popover {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      min-width: 170px;
+    }
+
+    .settings-popover.open {
+      display: flex;
+    }
+
+    .settings-toggle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #143d2b;
+      color: #fff;
+      border: 2px solid #ffffff;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .marker-size-widget {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .marker-size-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #374151;
+    }
+
+    .marker-size-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .size-chip-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #111827;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .size-chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
     .fab-btn {
       background: #ffffff;
       color: #111827;
       border: 1.5px solid #374151;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 0.82rem;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
       font-weight: 800;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
       cursor: pointer;
+      text-align: left;
+      width: 100%;
     }
 
     .fab-btn.primary {
@@ -166,11 +243,11 @@
     }
 
     .tree-circle-marker {
-      width: 34px;
-      height: 34px;
       border-radius: 50%;
       color: #fff;
-      font-size: 0.82rem;
+      font-size: var(--marker-font-size);
+      width: calc(var(--marker-font-size) * 2.1);
+      height: calc(var(--marker-font-size) * 2.1);
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -238,16 +315,23 @@
     .list-modal-header {
       background: #143d2b;
       color: #fff;
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .list-header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .list-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 5px;
       padding: 10px 12px;
       background: #f3f4f6;
@@ -260,7 +344,7 @@
       border: 1.5px solid var(--border);
       background: #fff;
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
@@ -309,15 +393,6 @@
       color: #b91c1c;
       border-color: #fca5a5;
       background: #fef2f2;
-    }
-
-    .list-modal-footer {
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: #fff;
     }
 
     .form-sheet-backdrop {
@@ -727,7 +802,7 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
-      z-index: 70;
+      z-index: 80;
       display: none;
       white-space: nowrap;
     }
@@ -741,9 +816,8 @@
       <div class="top-sub" id="appSub">원번호 클릭: 진단 / 빈 곳 클릭: 코드부여</div>
     </div>
     <div class="top-actions">
-      <button type="button" class="top-btn amber" onclick="openListModal('details')">목록 (<span id="savedCount">0</span>)</button>
-      <button type="button" class="top-btn blue" onclick="copyDetailCsv()">진단 CSV</button>
-      <button type="button" class="top-btn" onclick="copyNewTreesCsv()">신규 (<span id="newTreeCount">0</span>)</button>
+      <button type="button" class="top-btn amber" onclick="openListModal('details')">스택 <span id="savedCount">0</span></button>
+      <button type="button" class="top-btn blue" onclick="copyDetailCsv()">CSV 복사</button>
     </div>
   </header>
 
@@ -759,13 +833,30 @@
 
   <div id="map-wrapper"><div id="map"></div></div>
 
-  <div class="map-fab-group">
-    <button type="button" class="fab-btn" id="worsenFilterBtn" onclick="toggleWorsenFilter()">⚠️ 악화 수목만</button>
-    <button type="button" class="fab-btn" onclick="centerToSiteCenter()">🎯 현장 중심</button>
-    <button type="button" class="fab-btn" onclick="centerToTrees()">📍 전체 수목</button>
-    <button type="button" class="fab-btn primary" onclick="promptNewTreeAtCenter()">+ 현재 중심 채번</button>
+  <!-- 우측 하단 설정 아이콘 + 팝업 메뉴 + 원번호 크기 조정 -->
+  <div class="map-settings-dock">
+    <div class="settings-popover" id="settingsPopover">
+      <button type="button" class="fab-btn" id="worsenFilterBtn" onclick="toggleWorsenFilter()">⚠️ 악화 수목만</button>
+      <button type="button" class="fab-btn" onclick="centerToSiteCenter(); toggleSettingsMenu(false);">🎯 현장 중심</button>
+      <button type="button" class="fab-btn" onclick="centerToTrees(); toggleSettingsMenu(false);">📍 전체 수목</button>
+      <button type="button" class="fab-btn primary" onclick="promptNewTreeAtCenter(); toggleSettingsMenu(false);">+ 현재 중심 채번</button>
+    </div>
+
+    <button type="button" class="settings-toggle-btn" id="settingsToggleBtn" title="설정 메뉴" onclick="toggleSettingsMenu()">⚙️</button>
+
+    <div class="marker-size-widget">
+      <div class="marker-size-label">원번호 크기</div>
+      <div class="marker-size-btns" id="markerSizeBtns">
+        <button type="button" class="size-chip-btn" data-size="14" onclick="setMarkerFontSize(14)">14</button>
+        <button type="button" class="size-chip-btn" data-size="16" onclick="setMarkerFontSize(16)">16</button>
+        <button type="button" class="size-chip-btn" data-size="18" onclick="setMarkerFontSize(18)">18</button>
+        <button type="button" class="size-chip-btn" data-size="20" onclick="setMarkerFontSize(20)">20</button>
+        <button type="button" class="size-chip-btn" data-size="22" onclick="setMarkerFontSize(22)">22</button>
+      </div>
+    </div>
   </div>
 
+  <!-- 미등록 위치 확인 모달 -->
   <div class="modal-backdrop" id="newTreeConfirmModal">
     <div class="confirm-box">
       <div class="confirm-title">미등록 위치입니다</div>
@@ -777,26 +868,37 @@
     </div>
   </div>
 
+  <!-- 스택 목록 모달 (상단: csv복사 / 비우기 / 닫기) -->
   <div class="modal-backdrop" id="listModal" onclick="if(event.target===this) closeListModal()">
     <div class="list-modal-box">
       <div class="list-modal-header">
-        <strong id="listModalTitle">저장된 목록</strong>
-        <button type="button" class="top-btn" onclick="closeListModal()">닫기 ✕</button>
+        <strong id="listModalTitle">스택 목록</strong>
+        <div class="list-header-actions">
+          <button type="button" class="top-btn blue" onclick="copyCurrentListCsv()">CSV복사</button>
+          <button type="button" class="top-btn red" onclick="confirmClearStack()">비우기</button>
+          <button type="button" class="top-btn" onclick="closeListModal()">닫기 ✕</button>
+        </div>
       </div>
       <div class="list-tabs">
-        <button type="button" class="list-tab-btn active" id="tabDetailsList" onclick="switchListTab('details')">진단 (<span id="modalDetailCount">0</span>)</button>
-        <button type="button" class="list-tab-btn" id="tabHistoryList" onclick="switchListTab('history')">이력비교</button>
-        <button type="button" class="list-tab-btn" id="tabNewTreesList" onclick="switchListTab('newTrees')">신규 (<span id="modalNewCount">0</span>)</button>
+        <button type="button" class="list-tab-btn active" id="tabDetailsList" onclick="switchListTab('details')">스택 진단 (<span id="modalDetailCount">0</span>)</button>
         <button type="button" class="list-tab-btn" id="tabManagedList" onclick="switchListTab('managed')">관리수목 (<span id="modalManagedCount">0</span>)</button>
       </div>
       <div class="list-modal-body" id="listModalBody"></div>
-      <div class="list-modal-footer">
-        <button type="button" class="btn-secondary" onclick="copyCurrentListCsv()">📋 현재 목록 CSV 복사</button>
-        <button type="button" class="btn-primary" onclick="closeListModal()">지도로 돌아가기</button>
-      </div>
     </div>
   </div>
 
+  <!-- 원번호별 스택 이력보기 모달 -->
+  <div class="modal-backdrop" id="treeHistoryModal" onclick="if(event.target===this) closeTreeHistoryModal()">
+    <div class="list-modal-box" style="max-height:76dvh;">
+      <div class="list-modal-header">
+        <strong id="treeHistoryTitle">이력보기</strong>
+        <button type="button" class="top-btn" onclick="closeTreeHistoryModal()">닫기 ✕</button>
+      </div>
+      <div class="list-modal-body" id="treeHistoryBody"></div>
+    </div>
+  </div>
+
+  <!-- 진단 입력 폼 시트 -->
   <div class="form-sheet-backdrop" id="formSheetBackdrop" onclick="if(event.target===this) closeFormSheet()">
     <div class="form-sheet">
       <div class="sheet-header">
@@ -805,14 +907,15 @@
           <span class="edit-badge" id="editModeBadge" style="display:none;">기존 기록 수정 중</span>
           <div id="sheetTreeSpeciesInfo" style="font-size:0.78rem; color:#d1fae5; margin-top:2px;">수종 정보</div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+          <button type="button" class="top-btn blue" onclick="openTreeHistoryModal(currentTreeId)">이력보기 (<span id="treeStackHistoryCount">0</span>)</button>
           <button type="button" class="top-btn" style="background:#22c55e; color:#052e16; border-color:#22c55e;" onclick="quickSaveAndReturnMap()">⚡ 정상 저장</button>
           <button type="button" class="top-btn" onclick="closeFormSheet()">지도로 ✕</button>
         </div>
       </div>
 
       <div class="compare-banner" id="compareBanner">
-        <span id="compareBannerText">직전 이력: 없음</span>
+        <span id="compareBannerText">스택 직전 이력: 없음</span>
         <button type="button" class="toggle-list-btn" onclick="applySuggestedChange()">추천 변화 적용</button>
       </div>
 
@@ -902,7 +1005,7 @@
           </div>
         </section>
 
-        <!-- 4단계: 생육환경 측정값 + 사진 + 자동분석/처방 -->
+        <!-- 4단계 -->
         <section class="card step-panel" data-step="3">
           <div class="card-header"><span>4/4 · 생육환경 측정 · 사진 · 처방 연계</span></div>
           <div class="card-body">
@@ -984,10 +1087,9 @@
 
     const STORAGE_KEYS = {
       MANAGED_TREES: `managed_trees_${PLACE_ID}`,
-      NEW_TREES: `new_trees_${PLACE_ID}_${MASTER_ID}`,
       DETAILS: `inspect_details_${PLACE_ID}_${MASTER_ID}`,
-      HISTORY: `tree_history_${PLACE_ID}`,
-      ITEM_ORDER: `item_order_${PLACE_ID}`
+      ITEM_ORDER: `item_order_${PLACE_ID}`,
+      MARKER_SIZE: `marker_font_size_${PLACE_ID}`
     };
 
     const DEFAULT_GROUP_ITEMS = {
@@ -1014,6 +1116,25 @@
     document.title = `${PLACE_NAME} · 수목이력관리 (v1.1)`;
     document.getElementById('appTitle').textContent = `${PLACE_NAME} · ${SURVEY_TYPE}맵 (v1.1)`;
     document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
+
+    // 저장된 원번호 크기 적용
+    const savedMarkerSize = parseInt(localStorage.getItem(STORAGE_KEYS.MARKER_SIZE), 10);
+    setMarkerFontSize([14, 16, 18, 20, 22].includes(savedMarkerSize) ? savedMarkerSize : 16, false);
+
+    function setMarkerFontSize(size, showMsg = true) {
+      document.documentElement.style.setProperty('--marker-font-size', `${size}px`);
+      localStorage.setItem(STORAGE_KEYS.MARKER_SIZE, String(size));
+      document.querySelectorAll('#markerSizeBtns .size-chip-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === size);
+      });
+      if (showMsg) showToast(`원번호 크기를 ${size}px로 변경했습니다.`);
+    }
+
+    function toggleSettingsMenu(forceState) {
+      const pop = document.getElementById('settingsPopover');
+      if (typeof forceState === 'boolean') pop.classList.toggle('open', forceState);
+      else pop.classList.toggle('open');
+    }
 
     function loadGroupItemOrders() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.ITEM_ORDER) || '{}');
@@ -1069,10 +1190,7 @@
           수종: (row['수종'] || '').trim(),
           위도: parseFloat(row['위도']),
           경도: parseFloat(row['경도']),
-          상태: (row['상태'] || '양호').trim(),
-          prevDate: (row['직전일'] || '').trim(),
-          prevGrade: (row['직전등급'] || '').trim(),
-          prevSummary: (row['직전요약'] || '').trim()
+          상태: (row['상태'] || '양호').trim()
         };
       }).filter(t => t.관리번호 && !isNaN(t.위도) && !isNaN(t.경도));
     }
@@ -1085,45 +1203,54 @@
           if (res.ok) parsed = parseTreeListCsv(await res.text());
         } catch (e) { console.warn('treeList CSV 파싱 실패:', e); }
       }
-      const newTrees = JSON.parse(localStorage.getItem(STORAGE_KEYS.NEW_TREES) || '[]');
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
-      const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '{}');
-
-      // CSV 직전 이력을 이력 저장소에 시드
-      parsed.forEach(t => {
-        if (t.prevDate && t.prevGrade) {
-          history[t.관리번호] = history[t.관리번호] || [];
-          if (!history[t.관리번호].some(h => h.진단일 === t.prevDate)) {
-            history[t.관리번호].push({ 진단일: t.prevDate, 종합상태등급: t.prevGrade, 요약: t.prevSummary || '' });
-          }
-        }
-      });
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
-
       const merged = [...parsed];
-      newTrees.forEach(nt => {
-        if (!merged.some(m => m.관리번호 === nt.관리번호)) {
-          merged.push({ 관리번호: nt.관리번호, 원번호: extractCircleNumber(nt.관리번호), 수종: nt.수종 || '', 위도: parseFloat(nt.위도), 경도: parseFloat(nt.경도), 상태: '양호' });
-        }
-      });
+
+      // 스택 데이터 기준으로 상태 및 신규 수목 좌표 병합
       details.forEach(d => {
         const idx = merged.findIndex(m => m.관리번호 === d.관리번호);
         if (idx >= 0) {
           if (d.수종) merged[idx].수종 = d.수종;
           if (d.종합상태등급) merged[idx].상태 = d.종합상태등급;
           merged[idx].latestChange = d.상태변화;
+        } else if (d.관리번호 && !isNaN(parseFloat(d.위도)) && !isNaN(parseFloat(d.경도))) {
+          merged.push({
+            관리번호: d.관리번호,
+            원번호: extractCircleNumber(d.관리번호),
+            수종: d.수종 || '',
+            위도: parseFloat(d.위도),
+            경도: parseFloat(d.경도),
+            상태: d.종합상태등급 || '양호',
+            latestChange: d.상태변화
+          });
         }
       });
+
       managedTrees = merged;
       localStorage.setItem(STORAGE_KEYS.MANAGED_TREES, JSON.stringify(managedTrees));
     }
 
+    // 스택(DETAILS) 내에서 해당 관리번호의 기록만 날짜순(최신순)으로 추출
+    function getStackRecordsByTree(treeCode) {
+      const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
+      return details
+        .filter(d => d.관리번호 === treeCode)
+        .sort((a, b) => {
+          const dateDiff = String(b.진단일 || '').localeCompare(String(a.진단일 || ''));
+          if (dateDiff !== 0) return dateDiff;
+          return String(b.기록ID || '').localeCompare(String(a.기록ID || ''));
+        });
+    }
+
     function getPreviousRecord(treeCode) {
-      const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '{}');
-      const arr = [...(history[treeCode] || [])].sort((a, b) => String(b.진단일).localeCompare(String(a.진단일)));
-      if (arr.length) return arr[0];
-      const t = managedTrees.find(m => m.관리번호 === treeCode);
-      if (t && t.prevDate && t.prevGrade) return { 진단일: t.prevDate, 종합상태등급: t.prevGrade, 요약: t.prevSummary || '' };
+      const arr = getStackRecordsByTree(treeCode);
+      if (arr.length) {
+        return {
+          진단일: arr[0].진단일,
+          종합상태등급: arr[0].종합상태등급,
+          요약: arr[0].항목별_피해도_비고 || '정상'
+        };
+      }
       return null;
     }
 
@@ -1138,13 +1265,17 @@
     }
 
     function updateComparisonUI(treeCode) {
-      const prev = getPreviousRecord(treeCode);
+      const stackRecords = getStackRecordsByTree(treeCode);
+      const countEl = document.getElementById('treeStackHistoryCount');
+      if (countEl) countEl.textContent = stackRecords.length;
+
+      const prev = stackRecords.length ? stackRecords[0] : null;
       const bannerText = document.getElementById('compareBannerText');
       suggestedChange = computeSuggestedChange(treeCode, selectedGrade);
       if (prev) {
-        bannerText.textContent = `직전(${prev.진단일}): ${prev.종합상태등급} ${prev.요약 ? '· ' + prev.요약 : ''} → 추천변화: ${suggestedChange}`;
+        bannerText.textContent = `스택 직전(${prev.진단일}): ${prev.종합상태등급} ${prev.항목별_피해도_비고 ? '· ' + prev.항목별_피해도_비고 : ''} → 추천변화: ${suggestedChange}`;
       } else {
-        bannerText.textContent = `직전 이력 없음 → 추천변화: ${suggestedChange}`;
+        bannerText.textContent = `스택 이력 없음 → 추천변화: ${suggestedChange}`;
       }
       document.getElementById('suggestedChangeText').textContent = `(추천: ${suggestedChange})`;
     }
@@ -1152,6 +1283,32 @@
     function applySuggestedChange() {
       setSingleChipValue('changeGroup', suggestedChange);
       showToast(`상태변화를 '${suggestedChange}'로 적용했습니다.`);
+    }
+
+    function openTreeHistoryModal(treeCode) {
+      const records = getStackRecordsByTree(treeCode);
+      document.getElementById('treeHistoryTitle').textContent = `${treeCode} 이력보기 (${records.length}건)`;
+      const body = document.getElementById('treeHistoryBody');
+      if (!records.length) {
+        body.innerHTML = '<div style="padding:20px; text-align:center; color:#6b7280;">스택에 저장된 이력이 없습니다.</div>';
+      } else {
+        body.innerHTML = records.map(r => `
+          <div class="list-item-card">
+            <div class="list-item-main">
+              <div class="list-item-title">${escapeHtml(r.진단일)} · [${escapeHtml(r.종합상태등급)}] (${escapeHtml(r.상태변화 || '유지')}) · 점수 ${r.자동위험점수 ?? '-'}</div>
+              <div class="list-item-meta">${escapeHtml(r.항목별_피해도_비고 || '특이사항 없음')}</div>
+              <div class="list-item-meta">처방: ${escapeHtml(r.처방필요여부 || '처방불필요')}${r.추천처방유형 ? ' / ' + escapeHtml(r.추천처방유형) : ''}</div>
+            </div>
+            <div class="list-item-actions">
+              <button type="button" class="mini-btn" onclick="closeTreeHistoryModal(); openExistingRecordForEdit('${escapeAttr(r.기록ID)}')">열기</button>
+            </div>
+          </div>`).join('');
+      }
+      document.getElementById('treeHistoryModal').classList.add('open');
+    }
+
+    function closeTreeHistoryModal() {
+      document.getElementById('treeHistoryModal').classList.remove('open');
     }
 
     function findTreeNearLatLng(latlng) {
@@ -1180,6 +1337,7 @@
       if (managedTrees.length) currentTreeId = managedTrees[0].관리번호;
 
       kakao.maps.event.addListener(map, 'click', function (mouseEvent) {
+        toggleSettingsMenu(false);
         if (Date.now() < markerInteractionLockUntil) return;
         const latlng = mouseEvent.latLng;
         const hit = findTreeNearLatLng(latlng);
@@ -1257,9 +1415,6 @@
       const newCode = `${prefix}${nextSeq}`;
       managedTrees.push({ 관리번호: newCode, 원번호: nextSeq, 수종: '', 위도: pendingCoord.lat, 경도: pendingCoord.lng, 상태: '양호' });
       localStorage.setItem(STORAGE_KEYS.MANAGED_TREES, JSON.stringify(managedTrees));
-      const newTrees = JSON.parse(localStorage.getItem(STORAGE_KEYS.NEW_TREES) || '[]');
-      newTrees.push({ 관리번호: newCode, 수종: '', 위도: pendingCoord.lat, 경도: pendingCoord.lng });
-      localStorage.setItem(STORAGE_KEYS.NEW_TREES, JSON.stringify(newTrees));
       closeNewTreeModal(); renderMapCircleMarkers(); updateCounts();
       showToast(`관리번호 ${newCode} 부여 완료`);
       openFormForNewEntry(newCode);
@@ -1662,13 +1817,8 @@
       if (existIdx >= 0) details[existIdx] = record; else details.push(record);
       localStorage.setItem(STORAGE_KEYS.DETAILS, JSON.stringify(details));
 
-      const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '{}');
-      history[currentTreeId] = (history[currentTreeId] || []).filter(h => h.기록ID !== record.기록ID);
-      history[currentTreeId].push({ 기록ID: record.기록ID, 진단일: dateStr, 종합상태등급: selectedGrade, 요약: record.항목별_피해도_비고 || '정상' });
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
-
       editingRecordId = ''; renderMapCircleMarkers(); updateCounts(); closeFormSheet();
-      showToast(`${currentTreeId} 저장 완료 → 맵으로 복귀`);
+      showToast(`${currentTreeId} 스택 저장 완료 → 맵으로 복귀`);
     }
 
     function openListModal(tab = 'details') { switchListTab(tab); document.getElementById('listModal').classList.add('open'); }
@@ -1676,13 +1826,11 @@
 
     function switchListTab(tab) {
       activeListTab = tab;
-      ['details', 'history', 'newTrees', 'managed'].forEach(t => {
+      ['details', 'managed'].forEach(t => {
         document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'List').classList.toggle('active', tab === t);
       });
       const body = document.getElementById('listModalBody');
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
-      const newTrees = JSON.parse(localStorage.getItem(STORAGE_KEYS.NEW_TREES) || '[]');
-      const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '{}');
 
       if (tab === 'details') {
         body.innerHTML = details.length ? details.map((d, idx) => `
@@ -1695,15 +1843,7 @@
               <button type="button" class="mini-btn" onclick="closeListModal(); openExistingRecordForEdit('${escapeAttr(d.기록ID)}')">열기</button>
               <button type="button" class="mini-btn danger" onclick="deleteDetailItem(${idx})">삭제</button>
             </div>
-          </div>`).join('') : '<div style="padding:20px; text-align:center; color:#6b7280;">진단 기록이 없습니다.</div>';
-      } else if (tab === 'history') {
-        const keys = Object.keys(history).sort();
-        body.innerHTML = keys.length ? keys.map(code => {
-          const arr = [...history[code]].sort((a, b) => String(b.진단일).localeCompare(String(a.진단일)));
-          return `<div class="list-item-card"><div class="list-item-main"><div class="list-item-title">${escapeHtml(code)} (${arr.length}회 이력)</div><div class="list-item-meta">${arr.map(h => `${h.진단일}: <b>${escapeHtml(h.종합상태등급)}</b>`).join(' → ')}</div></div></div>`;
-        }).join('') : '<div style="padding:20px; text-align:center; color:#6b7280;">누적 이력이 없습니다.</div>';
-      } else if (tab === 'newTrees') {
-        body.innerHTML = newTrees.length ? newTrees.map(t => `<div class="list-item-card"><div class="list-item-main"><div class="list-item-title">${escapeHtml(t.관리번호)}</div><div class="list-item-meta">${t.위도}, ${t.경도}</div></div></div>`).join('') : '<div style="padding:20px; text-align:center; color:#6b7280;">신규 수목이 없습니다.</div>';
+          </div>`).join('') : '<div style="padding:20px; text-align:center; color:#6b7280;">스택에 저장된 진단 기록이 없습니다.</div>';
       } else {
         body.innerHTML = managedTrees.map(t => `<div class="list-item-card"><div class="list-item-main"><div class="list-item-title">${escapeHtml(t.관리번호)} (${escapeHtml(t.수종 || '미상')})</div><div class="list-item-meta">상태: ${escapeHtml(t.상태 || '양호')} · ${t.위도}, ${t.경도}</div></div><button type="button" class="mini-btn" onclick="closeListModal(); openFormForNewEntry('${escapeAttr(t.관리번호)}')">진단 입력</button></div>`).join('');
       }
@@ -1714,6 +1854,18 @@
       details.splice(idx, 1);
       localStorage.setItem(STORAGE_KEYS.DETAILS, JSON.stringify(details));
       updateCounts(); switchListTab('details');
+    }
+
+    function confirmClearStack() {
+      const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
+      if (!details.length) return showToast('비울 스택 데이터가 없습니다.');
+      const ok = confirm(`⚠️ 경고: 스택에 저장된 진단 데이터 ${details.length}건이 모두 삭제됩니다.\n삭제 후에는 복구할 수 없습니다.\n\n정말 비우시겠습니까?`);
+      if (!ok) return;
+      localStorage.removeItem(STORAGE_KEYS.DETAILS);
+      updateCounts();
+      switchListTab('details');
+      renderMapCircleMarkers();
+      showToast('스택이 모두 비워졌습니다.');
     }
 
     const DETAIL_HEADERS = [
@@ -1730,20 +1882,12 @@
 
     async function copyDetailCsv() {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
-      if (!details.length) return showToast('복사할 진단목록이 없습니다.');
+      if (!details.length) return showToast('복사할 스택 데이터가 없습니다.');
       await navigator.clipboard.writeText(toCsv(details, DETAIL_HEADERS));
-      showToast(`진단목록 ${details.length}건 CSV 복사 완료`);
-    }
-
-    async function copyNewTreesCsv() {
-      const newTrees = JSON.parse(localStorage.getItem(STORAGE_KEYS.NEW_TREES) || '[]');
-      if (!newTrees.length) return showToast('복사할 신규관리번호가 없습니다.');
-      await navigator.clipboard.writeText(toCsv(newTrees, ['관리번호','수종','위도','경도']));
-      showToast(`신규관리번호 ${newTrees.length}건 CSV 복사 완료`);
+      showToast(`스택 ${details.length}건 CSV 복사 완료`);
     }
 
     async function copyCurrentListCsv() {
-      if (activeListTab === 'newTrees') return copyNewTreesCsv();
       if (activeListTab === 'managed') {
         await navigator.clipboard.writeText(toCsv(managedTrees, ['관리번호','수종','위도','경도']));
         return showToast(`관리수목 ${managedTrees.length}건 CSV 복사 완료`);
@@ -1753,11 +1897,8 @@
 
     function updateCounts() {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
-      const newTrees = JSON.parse(localStorage.getItem(STORAGE_KEYS.NEW_TREES) || '[]');
       document.getElementById('savedCount').textContent = details.length;
-      document.getElementById('newTreeCount').textContent = newTrees.length;
       document.getElementById('modalDetailCount').textContent = details.length;
-      document.getElementById('modalNewCount').textContent = newTrees.length;
       document.getElementById('modalManagedCount').textContent = managedTrees.length;
     }
 
