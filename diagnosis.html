@@ -76,7 +76,8 @@
 
     .top-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
+      align-items: center;
       flex-shrink: 0;
     }
 
@@ -86,15 +87,113 @@
       color: #fff;
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
+    .top-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
     .top-btn.blue { background: #2563eb; border-color: #2563eb; }
     .top-btn.amber { background: #b45309; border-color: #b45309; }
     .top-btn.red { background: #dc2626; border-color: #dc2626; }
+
+    /* 상단 오른쪽 설정 팝업 */
+    .top-settings-popover {
+      display: none;
+      position: fixed;
+      top: 64px;
+      right: 10px;
+      z-index: 45;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 11px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      width: 224px;
+    }
+
+    .top-settings-popover.open {
+      display: flex;
+    }
+
+    .popover-section-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #374151;
+      margin-bottom: 2px;
+    }
+
+    .marker-size-btns {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .size-chip-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #111827;
+      border-radius: 7px;
+      padding: 5px 0;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .size-chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .popover-divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 2px 0;
+    }
+
+    .fab-btn {
+      background: #ffffff;
+      color: #111827;
+      border: 1.5px solid #374151;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .fab-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .fab-btn.active-filter {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
 
     #map-wrapper {
       position: fixed;
@@ -133,115 +232,6 @@
       margin-right: 3px;
     }
 
-    /* 우측 하단 설정 아이콘 & 원번호 크기 조정 영역 */
-    .map-settings-dock {
-      position: fixed;
-      right: 12px;
-      bottom: 20px;
-      z-index: 25;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .settings-popover {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      min-width: 170px;
-    }
-
-    .settings-popover.open {
-      display: flex;
-    }
-
-    .settings-toggle-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #143d2b;
-      color: #fff;
-      border: 2px solid #ffffff;
-      font-size: 1.35rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      cursor: pointer;
-    }
-
-    .marker-size-widget {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-    }
-
-    .marker-size-label {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #374151;
-    }
-
-    .marker-size-btns {
-      display: flex;
-      gap: 3px;
-    }
-
-    .size-chip-btn {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #111827;
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .size-chip-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .fab-btn {
-      background: #ffffff;
-      color: #111827;
-      border: 1.5px solid #374151;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
-    }
-
-    .fab-btn.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .fab-btn.active-filter {
-      background: #dc2626;
-      color: #fff;
-      border-color: #dc2626;
-    }
-
     .tree-circle-marker {
       border-radius: 50%;
       color: #fff;
@@ -269,6 +259,16 @@
       outline: 3px solid #1d4ed8;
       transform: translate(-50%, -50%) scale(1.12);
       z-index: 20;
+    }
+
+    .user-location-marker {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25);
+      transform: translate(-50%, -50%);
     }
 
     .modal-backdrop {
@@ -327,31 +327,6 @@
       display: flex;
       gap: 6px;
       align-items: center;
-    }
-
-    .list-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 5px;
-      padding: 10px 12px;
-      background: #f3f4f6;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .list-tab-btn {
-      padding: 8px 4px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .list-tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
     }
 
     .list-modal-body {
@@ -498,19 +473,8 @@
     .step-panel { display: none; }
     .step-panel.active { display: block; }
 
-    .sub-screen-nav-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-
-    .sub-screen-nav-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .sub-screen-nav-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    .sub-screen-nav-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
 
     .sub-tab-btn {
       border: 1.5px solid #93c5fd;
@@ -525,12 +489,7 @@
       line-height: 1.2;
     }
 
-    .sub-tab-btn.active {
-      background: var(--sub-primary);
-      border-color: var(--sub-primary);
-      color: #fff;
-    }
-
+    .sub-tab-btn.active { background: var(--sub-primary); border-color: var(--sub-primary); color: #fff; }
     .sub-screen-panel { display: none; }
     .sub-screen-panel.active { display: flex; flex-direction: column; gap: 10px; }
 
@@ -544,268 +503,57 @@
       flex-shrink: 0;
     }
 
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      overflow: visible;
-    }
-
-    .card-header {
-      padding: 10px 14px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f9fafb;
-      border-bottom: 1px solid #e5e7eb;
-      border-radius: var(--radius) var(--radius) 0 0;
-    }
-
-    .card-body {
-      padding: 12px 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.83rem;
-      font-weight: 800;
-      color: #374151;
-      margin-bottom: 6px;
-    }
-
-    select, input[type="text"], input[type="number"], input[type="date"], textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-family: inherit;
-      background: #fff;
-    }
-
+    .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: visible; }
+    .card-header { padding: 10px 14px; font-weight: 800; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; background: #f9fafb; border-bottom: 1px solid #e5e7eb; border-radius: var(--radius) var(--radius) 0 0; }
+    .card-body { padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .field-label { display: block; font-size: 0.83rem; font-weight: 800; color: #374151; margin-bottom: 6px; }
+    select, input[type="text"], input[type="number"], input[type="date"], textarea { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.88rem; font-family: inherit; background: #fff; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (min-width: 640px) { .row-4 { grid-template-columns: repeat(4, 1fr); } }
 
     .grade-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-
-    .grade-btn {
-      padding: 10px 4px;
-      border-radius: 9px;
-      border: 2px solid var(--border);
-      background: #fff;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
+    .grade-btn { padding: 10px 4px; border-radius: 9px; border: 2px solid var(--border); background: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
     .grade-btn.active[data-val="양호"] { background: #dcfce7; border-color: var(--good); color: #14532d; }
     .grade-btn.active[data-val="주의"] { background: #fef3c7; border-color: var(--warn); color: #78350f; }
     .grade-btn.active[data-val="위험"] { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
     .grade-btn.active[data-val="고사·제거"] { background: #e5e7eb; border-color: var(--dead); color: #111827; }
 
     .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 7px 11px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-size: 0.82rem; font-weight: 700; color: #374151; cursor: pointer; }
+    .chip.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
 
-    .chip {
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #374151;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .etc-input-box {
-      display: none;
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-    }
-
+    .etc-input-box { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px dashed #94a3b8; }
     .etc-input-box.active { display: block; }
 
-    .sub-selected-box {
-      border-top: 1px solid #e5e7eb;
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sub-selected-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
+    .sub-selected-box { border-top: 1px solid #e5e7eb; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .sub-selected-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .sub-selected-title { font-size: 0.8rem; font-weight: 800; color: #1e3a8a; }
+    .sub-selected-summary { font-size: 0.74rem; font-weight: 700; color: #374151; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; }
+    .toggle-list-btn { border: 1px solid #cbd5e1; background: #fff; color: #1f2937; border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
 
-    .sub-selected-summary {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #374151;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .toggle-list-btn {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #1f2937;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .sub-selected-scroll {
-      max-height: 40vh;
-      max-height: 40dvh;
-      min-height: 110px;
-      overflow-y: auto;
-      padding: 2px 4px 36px 2px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-    }
-
+    .sub-selected-scroll { max-height: 40dvh; min-height: 110px; overflow-y: auto; padding: 2px 4px 36px 2px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .sub-selected-scroll.collapsed { display: none; }
 
-    .item-detail-card {
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      padding: 9px 10px;
-      background: #f9fafb;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
+    .item-detail-card { border: 1px solid #d1d5db; border-radius: 9px; padding: 9px 10px; background: #f9fafb; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
     .item-detail-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .item-detail-name { font-size: 0.84rem; font-weight: 800; color: #111827; }
     .item-detail-controls { display: flex; align-items: center; gap: 6px; }
     .sev-mini-group { display: flex; gap: 3px; }
-
-    .sev-mini-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    .sev-mini-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
     .sev-mini-btn.active { background: #1f2937; border-color: #1f2937; color: #fff; }
     .order-btn-group { display: flex; gap: 2px; }
+    .order-btn { width: 24px; height: 26px; border-radius: 5px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.7rem; font-weight: 800; cursor: pointer; padding: 0; }
+    .item-note-input { padding: 7px 9px !important; font-size: 0.82rem !important; border-radius: 7px !important; background: #ffffff !important; }
 
-    .order-btn {
-      width: 24px;
-      height: 26px;
-      border-radius: 5px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      cursor: pointer;
-      padding: 0;
-    }
+    .auto-analysis-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; }
+    .photo-preview-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .photo-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: none; }
 
-    .item-note-input {
-      padding: 7px 9px !important;
-      font-size: 0.82rem !important;
-      border-radius: 7px !important;
-      background: #ffffff !important;
-    }
+    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+    .btn-secondary { background: #f3f4f6; color: #111827; border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
 
-    .auto-analysis-box {
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.82rem;
-    }
-
-    .photo-preview-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .photo-thumb {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      display: none;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      background: #f3f4f6;
-      color: #111827;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      top: 68px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.92);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      z-index: 80;
-      display: none;
-      white-space: nowrap;
-    }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: rgba(17, 24, 39, 0.92); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; z-index: 80; display: none; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -816,10 +564,30 @@
       <div class="top-sub" id="appSub">원번호 클릭: 진단 / 빈 곳 클릭: 코드부여</div>
     </div>
     <div class="top-actions">
-      <button type="button" class="top-btn amber" onclick="openListModal('details')">스택 <span id="savedCount">0</span></button>
-      <button type="button" class="top-btn blue" onclick="copyDetailCsv()">CSV 복사</button>
+      <button type="button" class="top-icon-btn" id="settingsToggleBtn" title="설정" onclick="toggleSettingsPopover()">⚙️</button>
+      <button type="button" class="top-icon-btn" id="myLocationBtn" title="현재 위치" onclick="moveToCurrentLocation()">📍</button>
+      <button type="button" class="top-btn amber" onclick="openStackModal()">스택 <span id="savedCount">0</span></button>
     </div>
   </header>
+
+  <!-- 상단 오른쪽 설정 팝업 (기존 4개 기능 + 원번호 크기 14~22) -->
+  <div class="top-settings-popover" id="topSettingsPopover">
+    <div>
+      <div class="popover-section-title">원번호 크기</div>
+      <div class="marker-size-btns" id="markerSizeBtns">
+        <button type="button" class="size-chip-btn" data-size="14" onclick="setMarkerFontSize(14)">14</button>
+        <button type="button" class="size-chip-btn" data-size="16" onclick="setMarkerFontSize(16)">16</button>
+        <button type="button" class="size-chip-btn" data-size="18" onclick="setMarkerFontSize(18)">18</button>
+        <button type="button" class="size-chip-btn" data-size="20" onclick="setMarkerFontSize(20)">20</button>
+        <button type="button" class="size-chip-btn" data-size="22" onclick="setMarkerFontSize(22)">22</button>
+      </div>
+    </div>
+    <div class="popover-divider"></div>
+    <button type="button" class="fab-btn" id="worsenFilterBtn" onclick="toggleWorsenFilter()">⚠️ 악화 수목만</button>
+    <button type="button" class="fab-btn" onclick="centerToSiteCenter(); toggleSettingsPopover(false);">🎯 현장 중심</button>
+    <button type="button" class="fab-btn" onclick="centerToTrees(); toggleSettingsPopover(false);">📍 전체 수목</button>
+    <button type="button" class="fab-btn primary" onclick="promptNewTreeAtCenter(); toggleSettingsPopover(false);">+ 현재 중심 채번</button>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -833,29 +601,6 @@
 
   <div id="map-wrapper"><div id="map"></div></div>
 
-  <!-- 우측 하단 설정 아이콘 + 팝업 메뉴 + 원번호 크기 조정 -->
-  <div class="map-settings-dock">
-    <div class="settings-popover" id="settingsPopover">
-      <button type="button" class="fab-btn" id="worsenFilterBtn" onclick="toggleWorsenFilter()">⚠️ 악화 수목만</button>
-      <button type="button" class="fab-btn" onclick="centerToSiteCenter(); toggleSettingsMenu(false);">🎯 현장 중심</button>
-      <button type="button" class="fab-btn" onclick="centerToTrees(); toggleSettingsMenu(false);">📍 전체 수목</button>
-      <button type="button" class="fab-btn primary" onclick="promptNewTreeAtCenter(); toggleSettingsMenu(false);">+ 현재 중심 채번</button>
-    </div>
-
-    <button type="button" class="settings-toggle-btn" id="settingsToggleBtn" title="설정 메뉴" onclick="toggleSettingsMenu()">⚙️</button>
-
-    <div class="marker-size-widget">
-      <div class="marker-size-label">원번호 크기</div>
-      <div class="marker-size-btns" id="markerSizeBtns">
-        <button type="button" class="size-chip-btn" data-size="14" onclick="setMarkerFontSize(14)">14</button>
-        <button type="button" class="size-chip-btn" data-size="16" onclick="setMarkerFontSize(16)">16</button>
-        <button type="button" class="size-chip-btn" data-size="18" onclick="setMarkerFontSize(18)">18</button>
-        <button type="button" class="size-chip-btn" data-size="20" onclick="setMarkerFontSize(20)">20</button>
-        <button type="button" class="size-chip-btn" data-size="22" onclick="setMarkerFontSize(22)">22</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 미등록 위치 확인 모달 -->
   <div class="modal-backdrop" id="newTreeConfirmModal">
     <div class="confirm-box">
@@ -868,22 +613,18 @@
     </div>
   </div>
 
-  <!-- 스택 목록 모달 (상단: csv복사 / 비우기 / 닫기) -->
-  <div class="modal-backdrop" id="listModal" onclick="if(event.target===this) closeListModal()">
+  <!-- 스택 목록 모달 (관리수목 탭 제거, 스택 리스트만 표시) -->
+  <div class="modal-backdrop" id="stackModal" onclick="if(event.target===this) closeStackModal()">
     <div class="list-modal-box">
       <div class="list-modal-header">
-        <strong id="listModalTitle">스택 목록</strong>
+        <strong id="stackModalTitle">스택 목록 (<span id="modalDetailCount">0</span>)</strong>
         <div class="list-header-actions">
-          <button type="button" class="top-btn blue" onclick="copyCurrentListCsv()">CSV복사</button>
+          <button type="button" class="top-btn blue" onclick="copyDetailCsv()">CSV복사</button>
           <button type="button" class="top-btn red" onclick="confirmClearStack()">비우기</button>
-          <button type="button" class="top-btn" onclick="closeListModal()">닫기 ✕</button>
+          <button type="button" class="top-btn" onclick="closeStackModal()">닫기 ✕</button>
         </div>
       </div>
-      <div class="list-tabs">
-        <button type="button" class="list-tab-btn active" id="tabDetailsList" onclick="switchListTab('details')">스택 진단 (<span id="modalDetailCount">0</span>)</button>
-        <button type="button" class="list-tab-btn" id="tabManagedList" onclick="switchListTab('managed')">관리수목 (<span id="modalManagedCount">0</span>)</button>
-      </div>
-      <div class="list-modal-body" id="listModalBody"></div>
+      <div class="list-modal-body" id="stackModalBody"></div>
     </div>
   </div>
 
@@ -927,7 +668,6 @@
       </div>
 
       <div class="sheet-body" id="sheetBody">
-        <!-- 1단계 -->
         <section class="card step-panel active" data-step="0">
           <div class="card-header"><span>1/4 · 상태 판정 & 변화</span><span style="font-size:0.78rem; color:#6b7280;">기본</span></div>
           <div class="card-body">
@@ -957,7 +697,6 @@
           </div>
         </section>
 
-        <!-- 2단계 -->
         <section class="card step-panel" data-step="1">
           <div class="card-header"><span>2/4 · 지상부 (4개 세부 화면)</span><span style="font-size:0.78rem; color:#1e40af;" id="canopySubLabel">(1) 잎(병징)</span></div>
           <div class="card-body">
@@ -986,7 +725,6 @@
           </div>
         </section>
 
-        <!-- 3단계 -->
         <section class="card step-panel" data-step="2">
           <div class="card-header"><span>3/4 · 지하부·환경 (2개 세부 화면)</span><span style="font-size:0.78rem; color:#1e40af;" id="soilSubLabel">(1) 근원부/지하부 이상</span></div>
           <div class="card-body">
@@ -1005,7 +743,6 @@
           </div>
         </section>
 
-        <!-- 4단계 -->
         <section class="card step-panel" data-step="3">
           <div class="card-header"><span>4/4 · 생육환경 측정 · 사진 · 처방 연계</span></div>
           <div class="card-body">
@@ -1105,10 +842,10 @@
     const SOIL_SUB_LABELS = ['(1) 근원부/지하부 이상', '(2) 토양/입지 환경'];
     const GRADE_RANK = { '양호': 1, '주의': 2, '위험': 3, '고사·제거': 4 };
 
-    let map = null, overlays = [], managedTrees = [];
+    let map = null, overlays = [], userLocationOverlay = null, managedTrees = [];
     let currentTreeId = '', editingRecordId = '', pendingCoord = null;
     let selectedGrade = '양호', currentStep = 0, currentCanopySub = 0, currentSoilSub = 0;
-    let activeListTab = 'details', onlyWorsened = false, suggestedChange = '유지';
+    let onlyWorsened = false, suggestedChange = '유지';
     let markerInteractionLockUntil = 0;
     let groupItemOrders = loadGroupItemOrders();
     let itemMetaMap = {}, etcTextMap = {}, collapsedGroups = {};
@@ -1117,9 +854,14 @@
     document.getElementById('appTitle').textContent = `${PLACE_NAME} · ${SURVEY_TYPE}맵 (v1.1)`;
     document.getElementById('inspectDate').value = new Date().toISOString().slice(0, 10);
 
-    // 저장된 원번호 크기 적용
     const savedMarkerSize = parseInt(localStorage.getItem(STORAGE_KEYS.MARKER_SIZE), 10);
     setMarkerFontSize([14, 16, 18, 20, 22].includes(savedMarkerSize) ? savedMarkerSize : 16, false);
+
+    function toggleSettingsPopover(forceState) {
+      const pop = document.getElementById('topSettingsPopover');
+      if (typeof forceState === 'boolean') pop.classList.toggle('open', forceState);
+      else pop.classList.toggle('open');
+    }
 
     function setMarkerFontSize(size, showMsg = true) {
       document.documentElement.style.setProperty('--marker-font-size', `${size}px`);
@@ -1130,10 +872,40 @@
       if (showMsg) showToast(`원번호 크기를 ${size}px로 변경했습니다.`);
     }
 
-    function toggleSettingsMenu(forceState) {
-      const pop = document.getElementById('settingsPopover');
-      if (typeof forceState === 'boolean') pop.classList.toggle('open', forceState);
-      else pop.classList.toggle('open');
+    function moveToCurrentLocation() {
+      toggleSettingsPopover(false);
+      if (!navigator.geolocation) {
+        return showToast('이 브라우저는 위치 기능을 지원하지 않습니다.');
+      }
+      showToast('현재 위치 확인 중...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          if (!map) return;
+          const latlng = new kakao.maps.LatLng(lat, lng);
+          map.setCenter(latlng);
+          map.setLevel(2);
+
+          if (userLocationOverlay) userLocationOverlay.setMap(null);
+          const el = document.createElement('div');
+          el.className = 'user-location-marker';
+          el.title = '현재 위치';
+          userLocationOverlay = new kakao.maps.CustomOverlay({
+            position: latlng,
+            content: el,
+            yAnchor: 0.5,
+            clickable: false
+          });
+          userLocationOverlay.setMap(map);
+          showToast('현재 위치로 이동했습니다.');
+        },
+        (err) => {
+          const msg = err.code === 1 ? '위치 권한이 거부되었습니다.' : '현재 위치를 가져올 수 없습니다.';
+          showToast(msg);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
     }
 
     function loadGroupItemOrders() {
@@ -1206,7 +978,6 @@
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
       const merged = [...parsed];
 
-      // 스택 데이터 기준으로 상태 및 신규 수목 좌표 병합
       details.forEach(d => {
         const idx = merged.findIndex(m => m.관리번호 === d.관리번호);
         if (idx >= 0) {
@@ -1230,7 +1001,6 @@
       localStorage.setItem(STORAGE_KEYS.MANAGED_TREES, JSON.stringify(managedTrees));
     }
 
-    // 스택(DETAILS) 내에서 해당 관리번호의 기록만 날짜순(최신순)으로 추출
     function getStackRecordsByTree(treeCode) {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
       return details
@@ -1245,11 +1015,7 @@
     function getPreviousRecord(treeCode) {
       const arr = getStackRecordsByTree(treeCode);
       if (arr.length) {
-        return {
-          진단일: arr[0].진단일,
-          종합상태등급: arr[0].종합상태등급,
-          요약: arr[0].항목별_피해도_비고 || '정상'
-        };
+        return { 진단일: arr[0].진단일, 종합상태등급: arr[0].종합상태등급, 요약: arr[0].항목별_피해도_비고 || '정상' };
       }
       return null;
     }
@@ -1307,9 +1073,7 @@
       document.getElementById('treeHistoryModal').classList.add('open');
     }
 
-    function closeTreeHistoryModal() {
-      document.getElementById('treeHistoryModal').classList.remove('open');
-    }
+    function closeTreeHistoryModal() { document.getElementById('treeHistoryModal').classList.remove('open'); }
 
     function findTreeNearLatLng(latlng) {
       if (!map || !managedTrees.length) return null;
@@ -1337,7 +1101,7 @@
       if (managedTrees.length) currentTreeId = managedTrees[0].관리번호;
 
       kakao.maps.event.addListener(map, 'click', function (mouseEvent) {
-        toggleSettingsMenu(false);
+        toggleSettingsPopover(false);
         if (Date.now() < markerInteractionLockUntil) return;
         const latlng = mouseEvent.latLng;
         const hit = findTreeNearLatLng(latlng);
@@ -1821,39 +1585,33 @@
       showToast(`${currentTreeId} 스택 저장 완료 → 맵으로 복귀`);
     }
 
-    function openListModal(tab = 'details') { switchListTab(tab); document.getElementById('listModal').classList.add('open'); }
-    function closeListModal() { document.getElementById('listModal').classList.remove('open'); }
+    function openStackModal() {
+      renderStackList();
+      document.getElementById('stackModal').classList.add('open');
+    }
+    function closeStackModal() { document.getElementById('stackModal').classList.remove('open'); }
 
-    function switchListTab(tab) {
-      activeListTab = tab;
-      ['details', 'managed'].forEach(t => {
-        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'List').classList.toggle('active', tab === t);
-      });
-      const body = document.getElementById('listModalBody');
+    function renderStackList() {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
-
-      if (tab === 'details') {
-        body.innerHTML = details.length ? details.map((d, idx) => `
-          <div class="list-item-card">
-            <div class="list-item-main">
-              <div class="list-item-title">${escapeHtml(d.관리번호)} · ${escapeHtml(d.수종 || '미상')} [${escapeHtml(d.종합상태등급)}] · 점수 ${d.자동위험점수 ?? '-'}</div>
-              <div class="list-item-meta">${escapeHtml(d.진단일)} | 변화: ${escapeHtml(d.상태변화)} | 처방: ${escapeHtml(d.처방필요여부)} | 사진: ${escapeHtml(d.사진_파일명_메모 || '-')}</div>
-            </div>
-            <div class="list-item-actions">
-              <button type="button" class="mini-btn" onclick="closeListModal(); openExistingRecordForEdit('${escapeAttr(d.기록ID)}')">열기</button>
-              <button type="button" class="mini-btn danger" onclick="deleteDetailItem(${idx})">삭제</button>
-            </div>
-          </div>`).join('') : '<div style="padding:20px; text-align:center; color:#6b7280;">스택에 저장된 진단 기록이 없습니다.</div>';
-      } else {
-        body.innerHTML = managedTrees.map(t => `<div class="list-item-card"><div class="list-item-main"><div class="list-item-title">${escapeHtml(t.관리번호)} (${escapeHtml(t.수종 || '미상')})</div><div class="list-item-meta">상태: ${escapeHtml(t.상태 || '양호')} · ${t.위도}, ${t.경도}</div></div><button type="button" class="mini-btn" onclick="closeListModal(); openFormForNewEntry('${escapeAttr(t.관리번호)}')">진단 입력</button></div>`).join('');
-      }
+      const body = document.getElementById('stackModalBody');
+      body.innerHTML = details.length ? details.map((d, idx) => `
+        <div class="list-item-card">
+          <div class="list-item-main">
+            <div class="list-item-title">${escapeHtml(d.관리번호)} · ${escapeHtml(d.수종 || '미상')} [${escapeHtml(d.종합상태등급)}] · 점수 ${d.자동위험점수 ?? '-'}</div>
+            <div class="list-item-meta">${escapeHtml(d.진단일)} | 변화: ${escapeHtml(d.상태변화)} | 처방: ${escapeHtml(d.처방필요여부)} | 사진: ${escapeHtml(d.사진_파일명_메모 || '-')}</div>
+          </div>
+          <div class="list-item-actions">
+            <button type="button" class="mini-btn" onclick="closeStackModal(); openExistingRecordForEdit('${escapeAttr(d.기록ID)}')">열기</button>
+            <button type="button" class="mini-btn danger" onclick="deleteDetailItem(${idx})">삭제</button>
+          </div>
+        </div>`).join('') : '<div style="padding:20px; text-align:center; color:#6b7280;">스택에 저장된 진단 기록이 없습니다.</div>';
     }
 
     function deleteDetailItem(idx) {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
       details.splice(idx, 1);
       localStorage.setItem(STORAGE_KEYS.DETAILS, JSON.stringify(details));
-      updateCounts(); switchListTab('details');
+      updateCounts(); renderStackList();
     }
 
     function confirmClearStack() {
@@ -1862,9 +1620,7 @@
       const ok = confirm(`⚠️ 경고: 스택에 저장된 진단 데이터 ${details.length}건이 모두 삭제됩니다.\n삭제 후에는 복구할 수 없습니다.\n\n정말 비우시겠습니까?`);
       if (!ok) return;
       localStorage.removeItem(STORAGE_KEYS.DETAILS);
-      updateCounts();
-      switchListTab('details');
-      renderMapCircleMarkers();
+      updateCounts(); renderStackList(); renderMapCircleMarkers();
       showToast('스택이 모두 비워졌습니다.');
     }
 
@@ -1887,19 +1643,10 @@
       showToast(`스택 ${details.length}건 CSV 복사 완료`);
     }
 
-    async function copyCurrentListCsv() {
-      if (activeListTab === 'managed') {
-        await navigator.clipboard.writeText(toCsv(managedTrees, ['관리번호','수종','위도','경도']));
-        return showToast(`관리수목 ${managedTrees.length}건 CSV 복사 완료`);
-      }
-      return copyDetailCsv();
-    }
-
     function updateCounts() {
       const details = JSON.parse(localStorage.getItem(STORAGE_KEYS.DETAILS) || '[]');
       document.getElementById('savedCount').textContent = details.length;
       document.getElementById('modalDetailCount').textContent = details.length;
-      document.getElementById('modalManagedCount').textContent = managedTrees.length;
     }
 
     function showToast(msg) {
